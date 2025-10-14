@@ -41,11 +41,6 @@ public class Mixin_CleanView {
             return false;
         }
 
-        return particle == ParticleTypes.ENTITY_EFFECT
-                //#if MC >= 1.21.1
-                //$$ ;
-                //#else
-                || particle == ParticleTypes.AMBIENT_ENTITY_EFFECT;
-                //#endif
+        return particle == ParticleTypes.ENTITY_EFFECT || particle == ParticleTypes.AMBIENT_ENTITY_EFFECT;
     }
 }
