@@ -16,7 +16,7 @@ import kotlin.math.ceil
 var isMultiplied = false
 
 private const val PARTICLE_SPREAD = 0.125
-private const val EXPLOSION_SPREAD = 0.5
+private const val LARGE_SPREAD = 0.5
 
 fun color(color: Int, targetColor: Float, config: ParticleConfig): Float {
     if (config.customColor) {
@@ -37,8 +37,11 @@ private fun jitter(copy: Int, spread: Double): Double {
 
 //? if >1.8.9 {
 private fun spreadOf(options: ParticleOptions): Double {
-    val type = options.type
-    return if (type == ParticleTypes.EXPLOSION || type == ParticleTypes.EXPLOSION_EMITTER) EXPLOSION_SPREAD else PARTICLE_SPREAD
+    return when (options.type) {
+        ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
+        ParticleTypes.SONIC_BOOM, ParticleTypes.GUST -> LARGE_SPREAD
+        else -> PARTICLE_SPREAD
+    }
 }
 
 fun spawn(
@@ -65,7 +68,7 @@ fun spawn(
 }
 //?} else {
 /*private fun spreadOf(type: ParticleType): Double {
-    return if (type == ParticleType.EXPLOSION_LARGE || type == ParticleType.EXPLOSION_HUGE) EXPLOSION_SPREAD else PARTICLE_SPREAD
+    return if (type == ParticleType.EXPLOSION_LARGE || type == ParticleType.EXPLOSION_HUGE) LARGE_SPREAD else PARTICLE_SPREAD
 }
 
 fun spawn(
