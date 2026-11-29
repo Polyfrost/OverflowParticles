@@ -1,3 +1,6 @@
+## 1.2.8
+- Fixed multiplied particles scattering around their spawn point
+
 ## 1.2.7
 - Now hides unsupported particles (e.g. 1.21.1+ particles on 1.8.9)
 - Added poof particles to 1.21.1+
