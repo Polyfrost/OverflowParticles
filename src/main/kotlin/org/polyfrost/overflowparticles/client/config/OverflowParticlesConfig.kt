@@ -28,29 +28,29 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
     const val INVULNERABILITY_DAMAGEABLE = 1
     const val INVULNERABILITY_DAMAGED = 2
 
-    @Switch(title = "Global Mod Toggle", description = "Toggle all mod features on or off.")
+    @Switch(title = "Enabled", description = "Turn all mod features on or off.")
     @JvmStatic
     var modEnabled = true
 
     @Switch(
-        title = "Clean View",
-        description = "Stop rendering your own potion effect particles.",
+        title = "Hide My Potion Particles",
+        description = "Hide particles from your own potion effects.",
         subcategory = "Features"
     )
     @JvmStatic
     var isCleanView = true
 
     @Switch(
-        title = "Static Particle Color",
-        description = "Disable particle lighting checks each frame.",
+        title = "Ignore Lighting on Particles",
+        description = "Particles stay fully bright, even in the dark. Can raise FPS.",
         subcategory = "Features"
     )
     @JvmStatic
     var isStaticParticleColor = false
 
     @Switch(
-        title = "Particles No-Clip",
-        description = "Allows particles to no clip through blocks by simply not checking for collisions.",
+        title = "Particles Pass Through Blocks",
+        description = "Particles fly through blocks instead of hitting them.",
         subcategory = "Features"
     )
     var particleNoClip = false
@@ -85,10 +85,10 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
     var alwaysSharp = false
 
     @Dropdown(
-        title = "Check Invulnerability",
-        description = "Off: particles on every hit. Skip Undamageable: no particles on entities that have never taken damage, like holograms. Only When Damaged: particles only on hits that deal damage.",
+        title = "Hit Particles On",
+        description = "Skip Holograms: no particles on things that never take damage. Only Real Damage: only hits that deal damage.",
         subcategory = "Hit Particle",
-        options = ["Off", "Skip Undamageable", "Only When Damaged"]
+        options = ["Every Hit", "Skip Holograms", "Only Real Damage"]
     )
     var invulnerabilityCheck = INVULNERABILITY_OFF
 
