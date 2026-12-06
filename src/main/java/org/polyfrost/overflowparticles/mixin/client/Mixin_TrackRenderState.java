@@ -46,10 +46,7 @@ public class Mixin_TrackRenderState {
     private void overflowparticles$updateRenderingEntityState(QuadParticleRenderState state, Camera camera, float partialTick, CallbackInfo ci) {
         Particle instance = (Particle) (Object) this;
         OverflowParticlesClient.setRenderingEntity(instance);
-        //? if >=1.21.11 {
         Vec3 cam = camera.position();
-        //?} else
-        //Vec3 cam = camera.getPosition();
         if (overflowparticles$insideShield(instance, cam.x, cam.y, cam.z, partialTick)) {
             ci.cancel();
             return;
@@ -61,21 +58,13 @@ public class Mixin_TrackRenderState {
     }
     //?} elif >1.8.9 {
     /*@WrapOperation(
-            //? if <1.21.4 {
             method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
-            //?} else {
-            /^method = "renderParticleType",
-            ^///?}
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"
             )
     )
-    //? if <1.21.4 {
     private void overflowparticles$updateRenderingEntityState(
-    //?} else {
-    /^private static void overflowparticles$updateRenderingEntityState(
-    ^///?}
             Particle instance,
             VertexConsumer vertexConsumer,
             Camera camera,

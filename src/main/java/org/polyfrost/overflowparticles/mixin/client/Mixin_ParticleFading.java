@@ -39,21 +39,13 @@ public abstract class Mixin_ParticleFading {
     }
     //?} elif >1.8.9 {
     /*@WrapOperation(
-            //? if <1.21.4 {
             method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
-            //?} else {
-            /^method = "renderParticleType",
-            ^///?}
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"
             )
     )
-    //? if <1.21.4 {
     private void overflowparticle$fade(
-    //?} else {
-    /^private static void overflowparticle$fade(
-    ^///?}
             Particle instance,
             VertexConsumer vertexConsumer,
             Camera camera,
