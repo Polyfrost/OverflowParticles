@@ -1,0 +1,10 @@
+{
+    "vertex": "minecraft:core/blit_screen",
+    "fragment": "overflowparticles:post/kawase_up",
+    "samplers": [
+        { "name": "InSampler" }
+    ],
+    "uniforms": [
+        { "name": "Strength", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

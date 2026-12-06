@@ -47,6 +47,9 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
     @Slider(title = "Multiplier", min = 0f, max = 10f, step = 0.1f)
     var multiplier = 1f
 
+    @Switch(title = "Glow", description = "Make this particle glow when Glow is turned on.")
+    var glow = particleType in GLOW_BY_DEFAULT
+
     fun handle(t: Tree) {
 //        val particle = ParticleRegistry.of(particleType) ?: throw IllegalArgumentException("Invalid particle type: ${ParticleRegistry.location(particleType)}")
         val particle = ParticleRegistry.of(particleType) ?: return
@@ -72,6 +75,13 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
             t.addDependency("colorMode", "customColor")
             t.addDependency("color", "customColor")
         }
+    }
+
+    private companion object {
+        val GLOW_BY_DEFAULT = setOf(
+            VanillaParticles.CRITICAL.id,
+            VanillaParticles.CRITICAL_MAGIC.id,
+        )
     }
 
     fun icon(): Any? {

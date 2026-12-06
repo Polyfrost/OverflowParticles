@@ -12,6 +12,9 @@ import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles;
+//? if <1.21.10 {
+/*import org.polyfrost.overflowparticles.client.glow.ParticleGlow;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -100,6 +103,9 @@ public class Mixin_TrackRenderState {
         OverflowParticlesClient.setRendering(true);
         OverflowParticlesClient.setRenderingEntity(instance);
         original.call(instance, vertexConsumer, camera, tickDelta);
+        if (config.getGlow() && ParticleGlow.isEnabled()) {
+            ParticleGlow.collect(instance, camera, tickDelta);
+        }
         OverflowParticlesClient.setRendering(false);
     }
     *///?} else {
@@ -141,6 +147,9 @@ public class Mixin_TrackRenderState {
 
         OverflowParticlesClient.setRendering(true);
         original.call(instance, bufferBuilder, camera, tickDelta, dx, dy, dz, forwards, sideways);
+        if (config.getGlow() && ParticleGlow.isEnabled()) {
+            ParticleGlow.collect(instance, camera, tickDelta, dx, dy, dz, forwards, sideways);
+        }
         OverflowParticlesClient.setRendering(false);
     }
     *///?}

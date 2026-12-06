@@ -1,0 +1,8 @@
+{
+    "vertex": "minecraft:core/blit_screen",
+    "fragment": "overflowparticles:post/kawase_down",
+    "samplers": [
+        { "name": "InSampler" }
+    ],
+    "uniforms": []
+}

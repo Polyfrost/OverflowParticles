@@ -1,0 +1,12 @@
+{
+    "vertex": "kawase",
+    "fragment": "kawase_up",
+    "attributes": [ "Position" ],
+    "samplers": [
+        { "name": "InSampler" }
+    ],
+    "uniforms": [
+        { "name": "InSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+        { "name": "Strength", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

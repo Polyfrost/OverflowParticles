@@ -56,6 +56,32 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
     var particleNoClip = false
 
     @Switch(
+        title = "Glow",
+        description = "Make particles glow.",
+        subcategory = "Glow"
+    )
+    @JvmStatic
+    var particleGlow = false
+
+    @Slider(
+        title = "Glow Size",
+        description = "How far the glow spreads around each particle.",
+        subcategory = "Glow",
+        min = 1f, max = 6f, step = 1f
+    )
+    @JvmStatic
+    var glowPasses = 4
+
+    @Slider(
+        title = "Glow Strength",
+        description = "How bright the glow is.",
+        subcategory = "Glow",
+        min = 0f, max = 5f, step = 0.1f
+    )
+    @JvmStatic
+    var glowStrength = 1.5f
+
+    @Switch(
         title = "Particle Shield",
         description = "Remove particles that get too close to your eyes.",
         subcategory = "Particle Shield"
