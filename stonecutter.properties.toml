@@ -40,7 +40,7 @@ mod.mc_compat = ">=1.21.9 <=1.21.10"
 mod.mc_releases = ["1.21.10"]
 
 ["1.21.11"]
-mod.mc_compat = ">=1.21.9 <=1.21.11"
+mod.mc_compat = "1.21.11"
 mod.mc_releases = ["1.21.11"]
 deps.fabric_api = "0.141.6+1.21.11"
 
