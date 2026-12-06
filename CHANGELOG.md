@@ -1,3 +1,6 @@
+## Unreleased changes
+- Updated to OneConfig 1.11.0
+
 ## 1.2.8
 - Fixed multiplied particles scattering around their spawn point
 
