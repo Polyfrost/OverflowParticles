@@ -1,3 +1,6 @@
+## Unreleased changes
+- Updated to OneConfig 1.11.1
+
 ## 1.2.9
 - Improved particle rendering performance
 - Fixed a possible crash when rendering particles on several threads with Polydium
