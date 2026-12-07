@@ -3,9 +3,13 @@ package org.polyfrost.overflowparticles.client
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 //? if >1.8.9 {
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.tags.EntityTypeTags
 import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.item.enchantment.Enchantments
 //?} else {
-/*import net.minecraft.entity.living.effect.StatusEffect
+/*import net.minecraft.enchantment.EnchantmentHelper
+import net.minecraft.entity.living.effect.StatusEffect
 *///?}
 import net.minecraft.world.entity.player.Player
 import net.minecraft.network.protocol.Packet
@@ -32,9 +36,11 @@ object OverflowParticlesEventHandler {
             *///?}
         }
 
-    private var lastAttacker: Player? = null
-
     private var targetId = -1
+
+    private var lastVanillaCritical = false
+
+    private var lastVanillaSharpness = false
 
     private val damagedEntities: MutableSet<Entity> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
@@ -57,18 +63,16 @@ object OverflowParticlesEventHandler {
 
             damagedEntities.add(target)
 
-            val attacker = lastAttacker
             //? if >1.8.9 {
-            if (attacker != null && targetId == target.id) {
+            if (targetId == target.id) {
             //?} else {
-            /*if (attacker != null && targetId == target.networkId) {
+            /*if (targetId == target.networkId) {
             *///?}
-                doCritical(attacker, target)
-                doSharpness(attacker, target)
-                lastAttacker = null
+                doCritical(target, lastVanillaCritical)
+                doSharpness(target, lastVanillaSharpness)
                 targetId = -1
             }
-        }.register()
+        }
 
         eventHandler { event: AttackEntityEvent ->
             //? if >1.8.9 {
@@ -87,32 +91,32 @@ object OverflowParticlesEventHandler {
             if (mode == OverflowParticlesConfig.INVULNERABILITY_OFF
                 || (mode == OverflowParticlesConfig.INVULNERABILITY_DAMAGEABLE && event.target in damagedEntities)
             ) {
-                doSharpness(event.player, event.target)
-                doCritical(event.player, event.target)
+                doSharpness(event.target, isVanillaSharpness(event.player, event.target))
+                doCritical(event.target, isVanillaCritical(event.player, event.target))
                 return@eventHandler
             }
 
             //? if >1.8.9 {
             if (event.player.id == mc.player?.id) {
-                lastAttacker = event.player
                 targetId = event.target.id
+                lastVanillaCritical = isVanillaCritical(event.player, event.target)
+                lastVanillaSharpness = isVanillaSharpness(event.player, event.target)
             }
             //?} else {
             /*if (event.player.networkId == mc.player?.networkId) {
-                lastAttacker = event.player
                 targetId = event.target.networkId
+                lastVanillaCritical = isVanillaCritical(event.player, event.target)
+                lastVanillaSharpness = isVanillaSharpness(event.player, event.target)
             }
             *///?}
-        }.register()
+        }
     }
 
-    private fun doCritical(attacker: Player, target: Entity) {
-        if (!OverflowParticlesConfig.alwaysCritical) {
-            return
-        }
-
-        val criticalHit = attacker.fallDistance > 0.0F
+    private fun isVanillaCritical(attacker: Player, target: Entity): Boolean {
+        return attacker.fallDistance > 0.0F
                 //? if >1.8.9 {
+                && attacker.getAttackStrengthScale(0.5F) > 0.9F
+                && !attacker.isSprinting
                 && !attacker.onGround()
                 && !attacker.onClimbable()
                 //?} else {
@@ -123,8 +127,14 @@ object OverflowParticlesEventHandler {
                 && !attacker.isBlind
                 && attacker.vehicle == null
                 && target is LivingEntity
+    }
 
-        if (!criticalHit) {
+    private fun doCritical(target: Entity, vanillaCritical: Boolean) {
+        if (!OverflowParticlesConfig.alwaysCritical) {
+            return
+        }
+
+        if (!vanillaCritical) {
             //? if >1.8.9 {
             mc.particleEngine.createTrackingEmitter(target, ParticleTypes.CRIT)
             //?} else {
@@ -133,26 +143,31 @@ object OverflowParticlesEventHandler {
         }
     }
 
-    private fun doSharpness(attacker: Player, target: Entity) {
-        if (!OverflowParticlesConfig.alwaysSharp) {
+    private fun isVanillaSharpness(attacker: Player, target: Entity): Boolean {
+        //? if >1.8.9 {
+        val targetType = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(target.type)
+        return attacker.mainHandItem.enchantments.keySet().any {
+            it.`is`(Enchantments.SHARPNESS)
+                    || it.`is`(Enchantments.SMITE) && targetType.`is`(EntityTypeTags.SENSITIVE_TO_SMITE)
+                    || it.`is`(Enchantments.BANE_OF_ARTHROPODS) && targetType.`is`(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS)
+                    || it.`is`(Enchantments.IMPALING) && targetType.`is`(EntityTypeTags.SENSITIVE_TO_IMPALING)
+        }
+        //?} else {
+        /*val heldItem = attacker.itemInHand
+        return heldItem != null && target is LivingEntity && EnchantmentHelper.modifyDamage(heldItem, target.mobType) > 0.0F
+        *///?}
+    }
+
+    private fun doSharpness(target: Entity, vanillaSharpness: Boolean) {
+        if (!OverflowParticlesConfig.alwaysSharp || vanillaSharpness) {
             return
         }
 
         if (target is LivingEntity) {
             //? if >1.8.9 {
-            val heldItem = attacker.mainHandItem
-            if (heldItem.isEnchanted()) {
-                return
-            }
-
             mc.particleEngine.createTrackingEmitter(target, ParticleTypes.ENCHANTED_HIT)
             //?} else {
-            /*val heldItem = attacker.itemInHand
-            if (heldItem != null && heldItem.hasEnchantments()) {
-                return
-            }
-
-            mc.particleManager.addEmitter(target, ParticleTypes.CRIT_MAGIC)
+            /*mc.particleManager.addEmitter(target, ParticleTypes.CRIT_MAGIC)
             *///?}
         }
     }
