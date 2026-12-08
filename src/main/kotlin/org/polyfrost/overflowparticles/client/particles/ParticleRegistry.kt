@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier as ResourceLocation
 /*import net.minecraft.resources.ResourceLocation
 *///?}
 import org.apache.logging.log4j.LogManager
+import java.util.concurrent.ConcurrentHashMap
 
 //? if >=1.20.1 {
 import net.minecraft.core.registries.BuiltInRegistries
@@ -15,7 +16,8 @@ import net.minecraft.core.registries.BuiltInRegistries
 object ParticleRegistry {
     private val LOGGER = LogManager.getLogger("OverflowParticles / Particle Registry")
 
-    private val _cache = mutableMapOf<ParticleType<*>, ResourceLocation>()
+    // Filled lazily from particle extraction, which Polydium can run on several threads.
+    private val _cache = ConcurrentHashMap<ParticleType<*>, ResourceLocation>()
     private val _registry = mutableMapOf<ParticleType<*>, ParticleInfo>()
 
     /**
