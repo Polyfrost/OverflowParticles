@@ -29,8 +29,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 //? if >1.8.9 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 //?} else {
-/^import net.minecraft.client.render.vertex.BufferBuilder;
+/^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 ^///?}
 import net.minecraft.client.particle.ParticleEngine;
 *///?}
@@ -45,7 +48,6 @@ public class Mixin_TrackRenderState {
     @Inject(method = "extract", at = @At("HEAD"), cancellable = true)
     private void overflowparticles$updateRenderingEntityState(QuadParticleRenderState state, Camera camera, float partialTick, CallbackInfo ci) {
         Particle instance = (Particle) (Object) this;
-        OverflowParticlesClient.setRenderingEntity(instance);
         Vec3 cam = camera.position();
         if (overflowparticles$insideShield(instance, cam.x, cam.y, cam.z, partialTick)) {
             ci.cancel();
@@ -92,14 +94,14 @@ public class Mixin_TrackRenderState {
         OverflowParticlesClient.setRendering(false);
     }
     *///?} else {
-    /*@WrapOperation(
+    /*@WrapWithCondition(
             method = {"render(Lnet/minecraft/entity/Entity;F)V", "renderLit(Lnet/minecraft/entity/Entity;F)V"},
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/entity/particle/Particle;render(Lnet/minecraft/client/render/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V"
             )
     )
-    private void overflowparticles$updateRenderingEntityState(
+    private boolean overflowparticles$updateRenderingEntityState(
             Particle instance,
             BufferBuilder bufferBuilder,
             Entity camera,
@@ -108,28 +110,32 @@ public class Mixin_TrackRenderState {
             float dy,
             float dz,
             float forwards,
-            float sideways,
-            Operation<Void> original
+            float sideways
     ) {
-        OverflowParticlesClient.setRenderingEntity(instance);
+        OverflowParticlesClient.setRendering(false);
         double camX = overflowparticles$lerp(tickDelta, camera.lastX, camera.x);
         double camY = overflowparticles$lerp(tickDelta, camera.lastY, camera.y) + camera.getEyeHeight();
         double camZ = overflowparticles$lerp(tickDelta, camera.lastZ, camera.z);
         if (overflowparticles$insideShield(instance, camX, camY, camZ, tickDelta)) {
-            return;
+            return false;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
-        if (config != null && !config.getEnabled() && config.getParticleType() != VanillaParticles.BLOCKS.getId()) {
-            return;
-        }
-
         if (config == null || config.getParticleType() == VanillaParticles.BLOCKS.getId()) {
-            original.call(instance, bufferBuilder, camera, tickDelta, dx, dy, dz, forwards, sideways);
-            return;
+            return true;
         }
+        if (!config.getEnabled()) {
+            return false;
+        }
+        // Mixin_ApplyCustomParticleColors recolors this particle's vertices while this is set.
+        if (config.getCustomColor() && config.getParticleType() != VanillaParticles.FOOTSTEP.getId()) {
+            OverflowParticlesClient.setRenderingEntity(instance);
+            OverflowParticlesClient.setRendering(true);
+        }
+        return true;
+    }
 
-        OverflowParticlesClient.setRendering(true);
-        original.call(instance, bufferBuilder, camera, tickDelta, dx, dy, dz, forwards, sideways);
+    @Inject(method = {"render(Lnet/minecraft/entity/Entity;F)V", "renderLit(Lnet/minecraft/entity/Entity;F)V"}, at = @At("RETURN"))
+    private void overflowparticles$stopRendering(CallbackInfo ci) {
         OverflowParticlesClient.setRendering(false);
     }
     *///?}
