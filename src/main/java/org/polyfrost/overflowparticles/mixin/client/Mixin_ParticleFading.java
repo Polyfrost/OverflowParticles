@@ -19,7 +19,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 //? if >1.8.9 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 //?} else {
-/^import net.minecraft.client.render.vertex.BufferBuilder;
+/^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.world.entity.Entity;
 ^///?}
 import net.minecraft.client.particle.ParticleEngine;
@@ -56,14 +57,14 @@ public abstract class Mixin_ParticleFading {
         original.call(instance, vertexConsumer, camera, tickDelta);
     }
     *///?} else {
-    /*@WrapOperation(
+    /*@WrapWithCondition(
             method = {"render(Lnet/minecraft/entity/Entity;F)V", "renderLit(Lnet/minecraft/entity/Entity;F)V"},
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/entity/particle/Particle;render(Lnet/minecraft/client/render/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V"
             )
     )
-    private void overflowparticle$fade(
+    private boolean overflowparticle$fade(
             Particle instance,
             BufferBuilder bufferBuilder,
             Entity camera,
@@ -72,11 +73,10 @@ public abstract class Mixin_ParticleFading {
             float dy,
             float dz,
             float forwards,
-            float sideways,
-            Operation<Void> original
+            float sideways
     ) {
         overflowparticles$applyFade(instance);
-        original.call(instance, bufferBuilder, camera, tickDelta, dx, dy, dz, forwards, sideways);
+        return true;
     }
     *///?}
 

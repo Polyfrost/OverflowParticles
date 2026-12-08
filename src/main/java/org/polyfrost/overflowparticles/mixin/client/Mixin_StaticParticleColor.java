@@ -1,7 +1,6 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 //? if >1.8.9 {
 import net.minecraft.client.particle.SingleQuadParticle;
 //?} else
@@ -16,10 +15,10 @@ import org.spongepowered.asm.mixin.injection.At;
 //?} else
 //@Mixin(Particle.class)
 public class Mixin_StaticParticleColor {
-    // Full bright packed lightmap so lighting is not looked up every frame
+    // Full bright packed lightmap
     @Unique private static final int STATIC_PARTICLE_COLOR = 15728880;
 
-    @WrapOperation(
+    @ModifyExpressionValue(
             //? if >=26.1 {
             method = "extractRotatedQuad(Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;Lorg/joml/Quaternionf;FFFF)V",
             //?} elif >=1.21.10 {
@@ -40,12 +39,9 @@ public class Mixin_StaticParticleColor {
                     *///?}
             )
     )
-    //? if >1.8.9 {
-    private int overflowparticles$staticParticleColor(SingleQuadParticle instance, float partialTicks, Operation<Integer> original) {
-    //?} else
-    //private int overflowparticles$staticParticleColor(Particle instance, float partialTicks, Operation<Integer> original) {
+    private int overflowparticles$staticParticleColor(int original) {
         return OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isStaticParticleColor()
                 ? STATIC_PARTICLE_COLOR
-                : original.call(instance, partialTicks);
+                : original;
     }
 }
