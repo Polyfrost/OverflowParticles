@@ -1,6 +1,6 @@
 ## Unreleased changes
 - Added support for Minecraft 26.4
-- Updated to OneConfig 1.11.1
+- Updated to OneConfig 1.11.2
 
 ## 1.2.9
 - Improved particle rendering performance
