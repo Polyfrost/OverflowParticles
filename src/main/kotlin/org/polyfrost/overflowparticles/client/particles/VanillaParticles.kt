@@ -50,7 +50,7 @@ object VanillaParticles {
     @JvmField val POOF = create("Poof", ParticleTypes.POOF)
     @JvmField val REDSTONE = create("Redstone", ParticleTypes.DUST)
     // 26.4 spawns snowball particles as item particles
-    //? if <26.4-alpha
+    //? if <26.4
     @JvmField val SNOWBALL = create("Snowball", ParticleTypes.ITEM_SNOWBALL)
     @JvmField val SLIME = create("Slime", ParticleTypes.ITEM_SLIME)
     @JvmField val HEART = create("Heart", ParticleTypes.HEART)
