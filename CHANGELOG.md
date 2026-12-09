@@ -1,4 +1,4 @@
-## Unreleased changes
+## 1.2.10
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
 
