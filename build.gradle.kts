@@ -77,7 +77,7 @@ repositories {
     }
 
     mavenLocal()
-    maven("https://maven-central.storage-download.googleapis.com/maven2/")
+    mavenCentral()
     google()
     maven("https://repo.polyfrost.org/releases") { name = "Polyfrost Releases" }
     maven("https://repo.polyfrost.org/snapshots") { name = "Polyfrost Snapshots" }
