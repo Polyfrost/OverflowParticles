@@ -26,6 +26,7 @@
         "client.Mixin_CancelDiggingParticles",
         "client.Mixin_CancelFootstepsIfNeeded",
         "client.Mixin_CleanEmitterView",
+        "client.Mixin_CleanServerEffectView",
         "client.Mixin_CleanView",
         "client.Mixin_CustomParticleSpawner",
         "client.Mixin_DealWithBlockParticles",
