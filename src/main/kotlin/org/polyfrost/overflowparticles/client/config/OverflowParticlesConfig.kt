@@ -5,6 +5,7 @@ import org.apache.logging.log4j.LogManager
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.ENABLE_TOGGLE_KEY
 import org.polyfrost.oneconfig.api.config.v1.MetaKeys
+import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Trees
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
@@ -13,6 +14,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.disableAllUnless
 import org.polyfrost.oneconfig.api.config.v1.set
+import org.polyfrost.overflowparticles.client.particles.ParticleRegistry
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles
 
 //? if >=1.16.5 {
@@ -112,11 +114,34 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
     // register. Hide those keys from search but keep them, so the other version's settings survive a save.
     override fun onInitialized(tree: Tree) {
         val known = PerParticleConfigManager.configs.keys.mapTo(HashSet()) { it.toString() }
+        if (mergeLegacyParticles(tree, known)) save()
         for ((key, node) in tree.map) {
             if (node is Tree && ':' in key && !key.startsWith("reserved:") && key !in known) {
                 node[MetaKeys.HIDDEN] = true
             }
         }
+    }
+
+    // 1.8.9 used to key particles by their enum names, such as minecraft:villager_angry for minecraft:angry_villager.
+    // Fold each property into its current entry unless that property was already changed. Runs on every load as both
+    // versions share the file. Targets this version doesn't register have no defaults to compare with, so a version
+    // that registers them migrates those instead.
+    private fun mergeLegacyParticles(tree: Tree, known: Set<String>): Boolean {
+        var merged = false
+        for ((legacy, current) in ParticleRegistry.LEGACY_IDS) {
+            if ("minecraft:$current" !in known) continue
+            val old = tree.get("minecraft:$legacy") as? Tree ?: continue
+            val target = tree.get("minecraft:$current") as? Tree ?: continue
+            for ((key, node) in old.map) {
+                val prop = target.get(key) as? Property<*> ?: continue
+                if (node is Property<*> && prop.get() == prop.getMetadata<Any?>("default")) {
+                    prop.overwrite(node, false, false, null)
+                }
+            }
+            tree.remove("minecraft:$legacy")
+            merged = true
+        }
+        return merged
     }
 
     private fun migrate() {
