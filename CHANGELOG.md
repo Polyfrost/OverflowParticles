@@ -1,3 +1,7 @@
+## 1.2.11
+- Particle settings are now shared between 1.8.9 and newer versions, and 1.8.9 settings are moved over automatically
+- Fixed settings saved by another Minecraft version showing up as untitled particles
+
 ## 1.2.10
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
