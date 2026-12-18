@@ -28,7 +28,7 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
     @Switch(title = "Custom Color")
     var customColor = false
 
-    @RadioButton(title = "Mode", options = ["Multiply", "Override"])
+    @RadioButton(title = "Color Style", options = ["Tint", "Replace"])
     var colorMode = 0
 
     @Color(title = "Color")
@@ -37,14 +37,14 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
     @Switch(title = "Fade", description = "Make particles fade rather than just disappearing.")
     var fade = false
 
-    @Slider(title = "Fade Out Start", description = "How far into the lifespan of the particle before it starts to fade.", max = 1F, min = 0F, step = 0.01f)
+    @Slider(title = "Fade Start", description = "When particles start to fade. 0 is right away, 0.5 is halfway, 1 is at the end.", max = 1F, min = 0F, step = 0.01f)
     var fadeStart = 0.5f
 
     @Slider(title = "Size", min = 0.5f, max = 5f, step = 0.1f)
     var size = 1.0f
         get() = field.coerceIn(0f, 5f)
 
-    @Slider(title = "Multiplier", min = 0f, max = 10f, step = 0.1f)
+    @Slider(title = "Amount (×)", min = 0f, max = 10f, step = 0.1f)
     var multiplier = 1f
 
     fun handle(t: Tree) {
