@@ -43,7 +43,7 @@ public class Mixin_StaticParticleColor {
                     //?} elif >1.8.9 {
                     /*target = "Lnet/minecraft/client/particle/SingleQuadParticle;getLightColor(F)I"
                     *///?} else {
-                    /*target = "Lnet/minecraft/client/entity/particle/Particle;getLightLevel(F)I"
+                    /*target = "Lnet/minecraft/client/particle/Particle;getLightLevel(F)I"
                     *///?}
             )
     )

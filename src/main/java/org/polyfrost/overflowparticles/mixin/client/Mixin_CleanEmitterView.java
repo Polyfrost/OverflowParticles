@@ -13,12 +13,9 @@ import org.spongepowered.asm.mixin.Shadow;
 
 @Mixin(TrackingEmitter.class)
 public abstract class Mixin_CleanEmitterView extends Particle {
-    //? if >1.8.9 {
     @Shadow
     @Final
     private Entity entity;
-    //?} else
-    //@Shadow private Entity target;
 
     public Mixin_CleanEmitterView() {
         super(null, 0, 0, 0, 0, 0, 0);
@@ -26,10 +23,7 @@ public abstract class Mixin_CleanEmitterView extends Particle {
 
     @WrapMethod(method = "tick")
     private void overflowparticles$inline$cleanView(Operation<Void> original) {
-        //? if >1.8.9 {
         if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && this.entity.equals(Minecraft.getInstance().player)) {
-        //?} else
-        //if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && this.target.equals(Minecraft.getInstance().player)) {
             this.remove();
         } else {
             original.call();

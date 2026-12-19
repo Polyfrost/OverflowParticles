@@ -116,11 +116,7 @@ object OverflowParticlesEventHandler {
             && target is LivingEntity
 
         if (!criticalHit) {
-            //? if >1.8.9 {
             mc.particleEngine.createTrackingEmitter(target, ParticleTypes.CRIT)
-            //?} else {
-            /*mc.particleManager.addEmitter(target, ParticleTypes.CRIT)
-            *///?}
         }
     }
 
@@ -130,18 +126,14 @@ object OverflowParticlesEventHandler {
         }
 
         if (target is LivingEntity) {
+            // 1.8.9 returns null for an empty hand
             val heldItem = attacker.mainHandItem
-            //? if >1.8.9 {
-            if (heldItem.isEnchanted()) {
-            //?} else
-            //if (heldItem != null && heldItem.hasEnchantments()) {
+            if (heldItem != null && heldItem.isEnchanted()) {
                 return
             }
 
-            //? if >1.8.9 {
+            //~ if =1.8.9 'ENCHANTED_HIT' -> 'CRIT_MAGIC'
             mc.particleEngine.createTrackingEmitter(target, ParticleTypes.ENCHANTED_HIT)
-            //?} else
-            //mc.particleManager.addEmitter(target, ParticleTypes.CRIT_MAGIC)
         }
     }
 }
