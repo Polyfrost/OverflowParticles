@@ -13,11 +13,14 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Particle.class)
 public class Mixin_ParticleIdentifier implements ParticleIdentifier {
-    @Unique private ParticleConfig overflowparticles$config;
-    @Unique private boolean overflowparticles$configResolved;
+    @Unique
+    private ParticleConfig overflowparticles$config;
+    @Unique
+    private boolean overflowparticles$configResolved;
 
     //? if >1.8.9 {
-    @Unique private ParticleType<?> overflowparticles$id;
+    @Unique
+    private ParticleType<?> overflowparticles$id;
 
     @Override
     public ParticleType<?> overflowparticles$getId() {
