@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ParticleEngine.class)
 public class Mixin_FixBlockBreakingId {
     @Inject(
-            method = "add(Lnet/minecraft/client/entity/particle/Particle;)V",
+            method = "add(Lnet/minecraft/client/particle/Particle;)V",
             at = @At("HEAD")
     )
     private void overflowparticles$checkDiggingEffects(Particle effect, CallbackInfo ci) {

@@ -64,17 +64,17 @@ public class Mixin_SetParticleIds {
     //?} else {
     /*@Unique private ParticleType overflowparticles$currentType;
 
-    @WrapMethod(method = "addParticle(IDDDDDD[I)Lnet/minecraft/client/entity/particle/Particle;")
+    @WrapMethod(method = "addParticle(IDDDDDD[I)Lnet/minecraft/client/particle/Particle;")
     private Particle overflowparticles$inline$captureTypeA(int type, double d, double e, double f, double g, double h, double i, int[] parameters, Operation<Particle> original) {
         overflowparticles$currentType = ParticleType.byId(type);
         return overflowparticles$shouldSpawn(overflowparticles$currentType) ? original.call(type, d, e, f, g, h, i, parameters) : null;
     }
 
     @ModifyArg(
-            method = "addParticle(IDDDDDD[I)Lnet/minecraft/client/entity/particle/Particle;",
+            method = "addParticle(IDDDDDD[I)Lnet/minecraft/client/particle/Particle;",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/ParticleEngine;add(Lnet/minecraft/client/entity/particle/Particle;)V"
+                    target = "Lnet/minecraft/client/particle/ParticleEngine;add(Lnet/minecraft/client/particle/Particle;)V"
             )
     )
     private Particle overflowparticles$setType(Particle effect) {
@@ -82,7 +82,7 @@ public class Mixin_SetParticleIds {
         return effect;
     }
 
-    @WrapMethod(method = "add(Lnet/minecraft/client/entity/particle/Particle;)V")
+    @WrapMethod(method = "add(Lnet/minecraft/client/particle/Particle;)V")
     private void overflowparticles$inline$handleRawParticle(Particle effect, Operation<Void> original) {
         if (effect instanceof FireworksParticles.Spark || effect instanceof FireworksParticles.Overlay) {
             effect.overflowparticles$setId(VanillaParticles.FIREWORK_SPARK.getId());
