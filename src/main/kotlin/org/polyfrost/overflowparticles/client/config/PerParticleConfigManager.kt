@@ -9,10 +9,10 @@ import net.minecraft.resources.Identifier as ResourceLocation
 *///?}
 import org.polyfrost.overflowparticles.client.particles.ParticleInfo
 import org.polyfrost.overflowparticles.client.particles.ParticleRegistry
-import org.polyfrost.overflowparticles.utils.ParticleIdentifier
 
 object PerParticleConfigManager {
     @JvmStatic var blockSetting = BlockParticleEntry()
+
     @JvmStatic var configs = HashMap<ResourceLocation, ParticleConfig>()
 
     fun fillConfigs() {
@@ -35,7 +35,7 @@ object PerParticleConfigManager {
             return null
         }
 
-        return (entity as? ParticleIdentifier)?.`overflowparticles$getConfig`()
+        return entity?.`overflowparticles$getConfig`()
     }
 
     @JvmStatic

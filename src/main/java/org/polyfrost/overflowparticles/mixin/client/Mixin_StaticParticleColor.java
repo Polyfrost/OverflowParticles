@@ -1,11 +1,9 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-//? if >1.8.9 {
+//? if >1.8.9
 import net.minecraft.client.particle.SingleQuadParticle;
-//?} else
-//import net.minecraft.client.particle.Particle;
-//? if >1.8.9 && <1.21.10
+//? if <1.21.10
 //import net.minecraft.client.particle.Particle;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 //? if <1.21.10 {

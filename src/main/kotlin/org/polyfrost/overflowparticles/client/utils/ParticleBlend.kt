@@ -55,9 +55,9 @@ import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GL41
 *///?} else {
-/*import net.minecraft.client.Minecraft
+/*import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiElement
-import net.minecraft.client.render.platform.GlStateManager
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
@@ -65,8 +65,8 @@ import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL20
 *///?}
 //? if >=1.21.11 && <26.4 {
-/*import net.minecraft.resources.Identifier
-import org.polyfrost.overflowparticles.mixin.client.Mixin_RenderPipelinesAccessor
+/*import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.resources.Identifier
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.client.particle.SingleQuadParticle
@@ -165,14 +165,14 @@ object ParticleBlend {
             //.withBlend(function(mode))
             .fadeByOpacity(mode)
 
-    private fun particleBuilder(name: String, mode: Int) = builder(Mixin_RenderPipelinesAccessor.`overflowparticles$particleSnippet`(), name, mode)
+    private fun particleBuilder(name: String, mode: Int) = builder(RenderPipelines.PARTICLE_SNIPPET, name, mode)
 
     private val worldPipelines by lazy {
         Array(NAMES.size) { particleBuilder("particle", it).build() }
     }
 
     private val guiPipelines by lazy {
-        Array(NAMES.size) { builder(Mixin_RenderPipelinesAccessor.`overflowparticles$guiTexturedSnippet`(), "gui_textured", it).build() }
+        Array(NAMES.size) { builder(RenderPipelines.GUI_TEXTURED_SNIPPET, "gui_textured", it).build() }
     }
 
     private fun blendedLayer(base: SingleQuadParticle.Layer, mode: Int) =

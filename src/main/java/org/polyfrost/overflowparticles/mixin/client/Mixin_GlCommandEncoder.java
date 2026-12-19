@@ -19,6 +19,8 @@ public class Mixin_GlCommandEncoder {
     @Unique
     private static int overflowparticles$equation = GL14.GL_FUNC_ADD;
 
+    // vanilla compares pipelines by identity here too
+    @SuppressWarnings("ReferenceEquality")
     @Inject(method = "applyPipelineState", at = @At("HEAD"))
     private void overflowparticles$applyBlendOp(RenderPipeline pipeline, CallbackInfo ci) {
         if (pipeline == lastPipeline) return;

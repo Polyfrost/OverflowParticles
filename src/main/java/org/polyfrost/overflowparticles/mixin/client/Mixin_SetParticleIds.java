@@ -15,19 +15,22 @@ import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles;
-import org.polyfrost.overflowparticles.utils.ParticleIdentifier;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+//? if >1.8.9 {
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//?}
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(ParticleEngine.class)
 public class Mixin_SetParticleIds {
     //? if >1.8.9 {
-    @Unique private ParticleType<?> overflowparticles$currentType;
+    @Unique
+    private ParticleType<?> overflowparticles$currentType;
 
     @Inject(
             method = "createParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)Lnet/minecraft/client/particle/Particle;",
@@ -45,33 +48,27 @@ public class Mixin_SetParticleIds {
             )
     )
     private Particle overflowparticles$setType(Particle effect) {
-        ParticleIdentifier.set(effect, overflowparticles$currentType);
+        effect.overflowparticles$setId(overflowparticles$currentType);
         return effect;
     }
 
-    @Inject(method = "add(Lnet/minecraft/client/particle/Particle;)V", at = @At("HEAD"), cancellable = true)
-    private void overflowparticles$handleRawParticle(Particle effect, CallbackInfo ci) {
+    @WrapMethod(method = "add(Lnet/minecraft/client/particle/Particle;)V")
+    private void overflowparticles$inline$handleRawParticle(Particle effect, Operation<Void> original) {
         if (effect instanceof BreakingItemParticle) {
-            ParticleIdentifier.set(effect, VanillaParticles.ITEM_EAT_BREAK.getId());
+            effect.overflowparticles$setId(VanillaParticles.ITEM_EAT_BREAK.getId());
         }
 
-        if (ParticlePreview.capture(effect) || !overflowparticles$shouldSpawn(ParticleIdentifier.get(effect))) {
-            ci.cancel();
+        if (!ParticlePreview.capture(effect) && overflowparticles$shouldSpawn(effect.overflowparticles$getId())) {
+            original.call(effect);
         }
     }
     //?} else {
     /*@Unique private ParticleType overflowparticles$currentType;
 
-    @Inject(
-            method = "addParticle(IDDDDDD[I)Lnet/minecraft/client/entity/particle/Particle;",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void overflowparticles$captureTypeA(int type, double d, double e, double f, double g, double h, double i, int[] parameters, CallbackInfoReturnable<Particle> cir) {
+    @WrapMethod(method = "addParticle(IDDDDDD[I)Lnet/minecraft/client/entity/particle/Particle;")
+    private Particle overflowparticles$inline$captureTypeA(int type, double d, double e, double f, double g, double h, double i, int[] parameters, Operation<Particle> original) {
         overflowparticles$currentType = ParticleType.byId(type);
-        if (!overflowparticles$shouldSpawn(overflowparticles$currentType)) {
-            cir.setReturnValue(null);
-        }
+        return overflowparticles$shouldSpawn(overflowparticles$currentType) ? original.call(type, d, e, f, g, h, i, parameters) : null;
     }
 
     @ModifyArg(
@@ -82,18 +79,18 @@ public class Mixin_SetParticleIds {
             )
     )
     private Particle overflowparticles$setType(Particle effect) {
-        ParticleIdentifier.set(effect, overflowparticles$currentType);
+        effect.overflowparticles$setId(overflowparticles$currentType);
         return effect;
     }
 
-    @Inject(method = "add(Lnet/minecraft/client/entity/particle/Particle;)V", at = @At("HEAD"), cancellable = true)
-    private void overflowparticles$handleRawParticle(Particle effect, CallbackInfo ci) {
+    @WrapMethod(method = "add(Lnet/minecraft/client/entity/particle/Particle;)V")
+    private void overflowparticles$inline$handleRawParticle(Particle effect, Operation<Void> original) {
         if (effect instanceof FireworksParticles.Spark || effect instanceof FireworksParticles.Overlay) {
-            ParticleIdentifier.set(effect, VanillaParticles.FIREWORK_SPARK.getId());
+            effect.overflowparticles$setId(VanillaParticles.FIREWORK_SPARK.getId());
         }
 
-        if (ParticlePreview.capture(effect) || !overflowparticles$shouldSpawn(ParticleIdentifier.get(effect))) {
-            ci.cancel();
+        if (!ParticlePreview.capture(effect) && overflowparticles$shouldSpawn(effect.overflowparticles$getId())) {
+            original.call(effect);
         }
     }
     *///?}

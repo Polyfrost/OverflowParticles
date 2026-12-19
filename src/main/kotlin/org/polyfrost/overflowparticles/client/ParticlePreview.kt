@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
-
 package org.polyfrost.overflowparticles.client
 
 //? if >1.8.9 {
@@ -40,15 +38,14 @@ import kotlin.math.atan
 /*import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Camera
 import net.minecraft.world.phys.Vec3
-import org.polyfrost.overflowparticles.mixin.client.Mixin_AccessParticleEngine
 import java.util.ArrayDeque
 *///?}
 //? if 1.8.9 {
-/*import net.minecraft.client.gui.GuiElement
+/*import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.client.Camera
+import net.minecraft.client.gui.GuiElement
 import net.minecraft.client.gui.screen.game.inventory.SurvivalInventoryScreen
 import net.minecraft.client.particle.ParticleEngine
-import net.minecraft.client.render.Camera
-import net.minecraft.client.render.platform.GlStateManager
 *///?}
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.platform.ConfigPreview
@@ -58,9 +55,10 @@ import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles
 import org.polyfrost.overflowparticles.client.utils.ParticleBlend
 import org.polyfrost.overflowparticles.client.utils.isMultiplied
-import org.polyfrost.overflowparticles.mixin.client.Mixin_AccessParticleData
 import kotlin.random.Random
 
+// OneConfig only draws a preview next to the settings through ConfigPreview, which is still experimental
+@OptIn(ExperimentalOneConfigUiApi::class)
 object ParticlePreview : ConfigPreview {
     private const val TICK = 50_000_000L
     private const val RESTART_AFTER = 1_000_000_000L
@@ -141,12 +139,9 @@ object ParticlePreview : ConfigPreview {
     private fun isAlive(particle: Particle, config: ParticleConfig): Boolean {
         //? if >1.8.9 {
         if (particle.isAlive) return true
-        val lifetime = particle.lifetime
-        //?} else {
-        /*if (!particle.removed) return true
-        val lifetime = (particle as Mixin_AccessParticleData).lifetime
-        *///?}
-        return config.particleType in underwater && (particle as Mixin_AccessParticleData).age < lifetime
+        //?} else
+        //if (!particle.removed) return true
+        return config.particleType in underwater && particle.age < particle.lifetime
     }
 
     private fun emit(config: ParticleConfig) {
@@ -363,7 +358,7 @@ object ParticlePreview : ConfigPreview {
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player ?: return
         previewCamera.moveTo(player.x, player.y, player.z)
-        val engineParticles = (minecraft.particleEngine as Mixin_AccessParticleEngine).`overflowparticles$getParticles`()
+        val engineParticles = minecraft.particleEngine.particles
         val world = engineParticles.toList()
         val scale = pixelsPerBlock(height).toFloat()
         val view = RenderSystem.getModelViewStack()
@@ -390,7 +385,7 @@ object ParticlePreview : ConfigPreview {
     private fun spawn(type: ParticleType<*>, x: Double, y: Double, z: Double, vx: Double, vy: Double, vz: Double) {
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player ?: return
-        minecraft.world.addParticle(type, true, player.x + x, player.y + y, player.z + z, vx, vy, vz, 1)
+        minecraft.level.addParticle(type, true, player.x + x, player.y + y, player.z + z, vx, vy, vz, 1)
     }
 
     override fun render(width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) {
@@ -415,35 +410,35 @@ object ParticlePreview : ConfigPreview {
     }
 
     private fun drawText(text: String, width: Int, y: Int) {
-        val font = Minecraft.getInstance().textRenderer
-        font.drawWithShadow(text, (width - font.getWidth(text)) / 2f, y.toFloat(), -1)
+        val font = Minecraft.getInstance().font
+        font.drawWithShadow(text, (width - font.width(text)) / 2f, y.toFloat(), -1)
     }
 
     private fun drawParticles(partial: Float, width: Int, height: Int) {
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player
         val engine = engine ?: ParticleEngine(null, minecraft.textureManager).also { engine = it }
-        engine.setWorld(minecraft.world)
+        engine.setWorld(minecraft.level)
         active = false
         particles.forEach(engine::add)
         active = true
 
         val scale = pixelsPerBlock(height).toFloat()
-        val yaw = player.yaw
-        val pitch = player.pitch
+        val yaw = player.yRot
+        val pitch = player.xRot
         GlStateManager.pushMatrix()
         GlStateManager.translatef(width / 2f, feet(height), 50f)
         GlStateManager.scalef(scale, -scale, scale)
         GlStateManager.disableCull()
         try {
-            player.yaw = 180f
-            player.pitch = 0f
+            player.yRot = 180f
+            player.xRot = 0f
             Camera.setup(player, false)
             engine.render(player, partial)
             engine.renderLit(player, partial)
         } finally {
-            player.yaw = yaw
-            player.pitch = pitch
+            player.yRot = yaw
+            player.xRot = pitch
             GlStateManager.disableLighting()
             GlStateManager.enableCull()
             GlStateManager.popMatrix()

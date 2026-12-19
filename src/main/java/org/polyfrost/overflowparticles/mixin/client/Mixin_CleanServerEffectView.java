@@ -1,45 +1,37 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
-//? if >1.8.9 {
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+//? if >1.8.9 {
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+//?} else {
+/*import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.world.phys.Vec3;
+*///?}
 import net.minecraft.world.entity.Entity;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-//?} else {
-/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.util.math.Vec3d;
-import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-*///?}
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
 
-//? if >1.8.9 {
 @Mixin(ClientPacketListener.class)
 public class Mixin_CleanServerEffectView {
+    //? if >1.8.9 {
     @WrapWithCondition(
-        //? if >=26.3 {
-        method = "tryAddParticle",
-        //?} else
-        /*method = "handleParticleEvent",*/
-        at = @At(
-            value = "INVOKE",
-            //? if >=1.21.11 {
-            target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V"
+            //? if >=26.3 {
+            method = "tryAddParticle",
             //?} else
-            /*target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V"*/
-        )
+            //method = "handleParticleEvent",
+            at = @At(
+                    value = "INVOKE",
+                    //? if >=1.21.11 {
+                    target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V"
+                    //?} else
+                    //target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V"
+            )
     )
     private boolean overflowparticles$cleanServerEffectView(
             ClientLevel level,
@@ -55,7 +47,7 @@ public class Mixin_CleanServerEffectView {
 
     @Unique
     private static boolean overflowparticles$shouldBlock(ParticleOptions particle, double x, double y, double z) {
-        if (particle.getType() != ParticleTypes.ENTITY_EFFECT) {
+        if (!particle.getType().equals(ParticleTypes.ENTITY_EFFECT)) {
             return false;
         }
 
@@ -67,16 +59,13 @@ public class Mixin_CleanServerEffectView {
         Entity player = minecraft.player;
         return player != null && player.getBoundingBox().inflate(1.0, 0.5, 1.0).contains(x, y, z);
     }
-}
-//?} else {
-/*@Mixin(ClientPlayNetworkHandler.class)
-public class Mixin_CleanServerEffectView {
-    @WrapWithCondition(
-        method = "handleParticle",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/world/ClientLevel;addParticle(Lnet/minecraft/entity/particle/ParticleType;ZDDDDDD[I)V"
-        )
+    //?} else {
+    /*@WrapWithCondition(
+            method = "handleParticle",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/entity/particle/ParticleType;ZDDDDDD[I)V"
+            )
     )
     private boolean overflowparticles$cleanServerEffectView(
             ClientLevel level,
@@ -101,7 +90,7 @@ public class Mixin_CleanServerEffectView {
         }
 
         Entity player = minecraft.player;
-        return player != null && player.getShape().grown(1.0, 0.5, 1.0).contains(new Vec3d(x, y, z));
+        return player != null && player.getBoundingBox().grown(1.0, 0.5, 1.0).contains(new Vec3(x, y, z));
     }
+    *///?}
 }
-*///?}

@@ -28,8 +28,8 @@ public class Mixin_BlendedParticleOrder {
     )
     //?}
     //? if >=26.3 {
-    private boolean overflowparticles$drawBlendsLast(
-            SingleQuadParticle.Layer layer, Operation<Boolean> original, @Local(argsOnly = true) FeatureFrameContext context,
+    private boolean overflowparticles$inline$drawBlendsLast(
+            SingleQuadParticle.Layer layer, Operation<Boolean> original, FeatureFrameContext context,
             @Local QuadParticleFeatureRenderer.Submit submit
     ) {
         Integer mode = ParticleBlend.mode(layer);
@@ -39,15 +39,15 @@ public class Mixin_BlendedParticleOrder {
         return !submit.translucent();
     }
     //?} elif >=26.2 {
-    /*private boolean overflowparticles$drawBlendsLast(SingleQuadParticle.Layer layer, Operation<Boolean> original) {
+    /*private boolean overflowparticles$inline$drawBlendsLast(SingleQuadParticle.Layer layer, Operation<Boolean> original) {
         boolean fabulous = Minecraft.getInstance().levelRenderer.particlesTarget() != null;
-        return ParticleBlend.mode(layer) == null || fabulous ? original.call(layer) : true;
+        return (ParticleBlend.mode(layer) != null && !fabulous) || original.call(layer);
     }
     *///?} else {
     /*@ModifyReturnValue(method = "translucent", at = @At("RETURN"))
     private boolean overflowparticles$drawBlendsLast(boolean original) {
-        return original || ParticleBlend.mode((SingleQuadParticle.Layer) (Object) this) != null
-                && Minecraft.getInstance().levelRenderer.getParticlesTarget() == null;
+        return original || (ParticleBlend.mode((SingleQuadParticle.Layer) (Object) this) != null
+                && Minecraft.getInstance().levelRenderer.getParticlesTarget() == null);
     }
     *///?}
 }

@@ -17,12 +17,4 @@ public class Mixin_ModifyFootstepSize {
         return constant * (config == null ? 1 : Math.min(config.getSize(), 1f));
     }
 }
-*///?} else {
-// no-op above 1.12.2
-import net.minecraft.client.particle.Particle;
-import org.spongepowered.asm.mixin.Mixin;
-
-@Mixin(Particle.class)
-public class Mixin_ModifyFootstepSize {
-}
-//?}
+*///?}

@@ -2,11 +2,13 @@ package org.polyfrost.overflowparticles.mixin.client.particles;
 
 //? if >1.8.9 {
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.*;
+import net.minecraft.client.particle.HugeExplosionParticle;
+import net.minecraft.client.particle.Particle;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(HugeExplosionParticle.class)
@@ -21,7 +23,7 @@ public abstract class Mixin_ModifyLargeExplosionSize extends Particle {
         if (config == null) {
             return;
         }
-        
+
         this.scale(config.getSize());
     }
 }
