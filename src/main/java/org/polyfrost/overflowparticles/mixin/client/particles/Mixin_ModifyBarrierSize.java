@@ -16,12 +16,4 @@ public class Mixin_ModifyBarrierSize {
         return OverflowParticlesConfig.getModEnabled() ? constant * PerParticleConfigManager.getConfigByType(VanillaParticles.BARRIER).getSize() : constant;
     }
 }
-*///?} else {
-// no-op above 1.16.5
-import net.minecraft.client.particle.Particle;
-import org.spongepowered.asm.mixin.Mixin;
-
-@Mixin(Particle.class)
-public class Mixin_ModifyBarrierSize {
-}
-//?}
+*///?}

@@ -1,0 +1,21 @@
+classTweaker v1 official
+
+accessible field net/minecraft/client/particle/Particle age I
+inject-interface net/minecraft/client/particle/Particle org/polyfrost/overflowparticles/utils/ParticleIdentifier
+
+#? if > 1.8.9 {
+accessible field net/minecraft/client/particle/Particle x D
+accessible field net/minecraft/client/particle/Particle y D
+accessible field net/minecraft/client/particle/Particle z D
+accessible field net/minecraft/client/particle/Particle xo D
+accessible field net/minecraft/client/particle/Particle yo D
+accessible field net/minecraft/client/particle/Particle zo D
+#?} else {
+#accessible field net/minecraft/client/particle/Particle lifetime I
+#?}
+
+#? if >= 1.21.10 {
+accessible field net/minecraft/client/particle/SingleQuadParticle alpha F
+#?} else {
+#accessible field net/minecraft/client/particle/Particle alpha F
+#?}

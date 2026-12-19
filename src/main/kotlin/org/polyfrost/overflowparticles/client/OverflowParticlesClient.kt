@@ -6,6 +6,7 @@ import org.polyfrost.overflowparticles.client.particles.VanillaParticles
 
 object OverflowParticlesClient {
     @JvmStatic var renderingEntity: Particle? = null
+
     @JvmStatic var isRendering = false
 
     fun initialize() {

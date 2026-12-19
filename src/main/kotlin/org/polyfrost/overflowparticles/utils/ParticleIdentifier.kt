@@ -4,29 +4,15 @@ import net.minecraft.client.particle.Particle
 import net.minecraft.core.particles.ParticleType
 import org.polyfrost.overflowparticles.client.config.ParticleConfig
 
+/**
+ * Injected into [Particle] by the class tweaker and implemented by `Mixin_ParticleIdentifier`.
+ */
+// mixin-implemented members need the overflowparticles$ prefix
 @Suppress("FunctionName")
 interface ParticleIdentifier {
-    companion object {
-        @JvmStatic
-        fun get(entity: Particle): ParticleType<*>? {
-            return (entity as? ParticleIdentifier)?.getId()
-        }
+    fun `overflowparticles$getId`(): ParticleType<*>? = throw UnsupportedOperationException("Implemented by Mixin_ParticleIdentifier")
 
-        @JvmStatic
-        fun set(entity: Particle, id: ParticleType<*>) {
-            (entity as? ParticleIdentifier)?.setId(id)
-        }
-    }
+    fun `overflowparticles$setId`(id: ParticleType<*>): Unit = throw UnsupportedOperationException("Implemented by Mixin_ParticleIdentifier")
 
-    fun `overflowparticles$getId`(): ParticleType<*>
-    fun `overflowparticles$setId`(id: ParticleType<*>)
-    fun `overflowparticles$getConfig`(): ParticleConfig?
-
-    fun getId(): ParticleType<*> {
-        return `overflowparticles$getId`()
-    }
-
-    fun setId(id: ParticleType<*>) {
-        `overflowparticles$setId`(id)
-    }
+    fun `overflowparticles$getConfig`(): ParticleConfig? = throw UnsupportedOperationException("Implemented by Mixin_ParticleIdentifier")
 }

@@ -22,12 +22,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(TrackingEmitter.class)
 public class Mixin_ApplyMultiplierToEmitters {
     //? if >1.8.9 {
-    @Shadow @Final private ParticleOptions particleType;
+    @Shadow
+    @Final
+    private ParticleOptions particleType;
     //?} else
     //@Shadow private ParticleType type;
 
     @ModifyExpressionValue(method = "tick", at = @At(value = "CONSTANT", args = "intValue=16"))
-    private int multiplier(int constant) {
+    private int overflowparticles$multiplier(int constant) {
         //? if >1.8.9 {
         ParticleInfo type = ParticleRegistry.of(this.particleType.getType());
         //?} else
@@ -53,11 +55,11 @@ public class Mixin_ApplyMultiplierToEmitters {
                     //?} elif >1.8.9 {
                     /*target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V"
                     *///?} else {
-                    /*target = "Lnet/minecraft/world/World;addParticle(Lnet/minecraft/entity/particle/ParticleType;ZDDDDDD[I)V"
+                    /*target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/entity/particle/ParticleType;ZDDDDDD[I)V"
                     *///?}
             )
     )
-    private void cancel(CallbackInfo ci) {
+    private void overflowparticles$markMultiplied(CallbackInfo ci) {
         ParticleSpawner.setMultiplied(true);
     }
 }

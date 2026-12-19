@@ -44,13 +44,12 @@ object OverflowParticlesEventHandler {
                 return@eventHandler
             }
 
-            //? if >1.8.9 {
             val world = mc.level ?: return@eventHandler
+            //? if >1.8.9 {
             val packet = event.getPacket<Packet<*>>() as? ClientboundDamageEventPacket ?: return@eventHandler
             val target = world.getEntity(packet.entityId()) ?: return@eventHandler
             //?} else {
-            /*val world = mc.world ?: return@eventHandler
-            val packet = event.getPacket<Packet<*>>() as? ClientboundEntityEventPacket ?: return@eventHandler
+            /*val packet = event.getPacket<Packet<*>>() as? ClientboundEntityEventPacket ?: return@eventHandler
             if (packet.event != 2.toByte()) return@eventHandler
             val target = packet.getEntity(world) ?: return@eventHandler
             *///?}
@@ -58,11 +57,7 @@ object OverflowParticlesEventHandler {
             damagedEntities.add(target)
 
             val attacker = lastAttacker
-            //? if >1.8.9 {
             if (attacker != null && targetId == target.id) {
-            //?} else {
-            /*if (attacker != null && targetId == target.networkId) {
-            *///?}
                 doCritical(attacker, target)
                 doSharpness(attacker, target)
                 lastAttacker = null
@@ -92,17 +87,10 @@ object OverflowParticlesEventHandler {
                 return@eventHandler
             }
 
-            //? if >1.8.9 {
             if (event.player.id == mc.player?.id) {
                 lastAttacker = event.player
                 targetId = event.target.id
             }
-            //?} else {
-            /*if (event.player.networkId == mc.player?.networkId) {
-                lastAttacker = event.player
-                targetId = event.target.networkId
-            }
-            *///?}
         }.register()
     }
 
@@ -112,24 +100,20 @@ object OverflowParticlesEventHandler {
         }
 
         val criticalHit = attacker.fallDistance > 0.0F
-                //? if >1.8.9 {
-                && !attacker.onGround()
-                && !attacker.onClimbable()
-                //?} else {
-                /*&& !attacker.onGround
-                && !attacker.isClimbing
-                *///?}
-                && !attacker.isInWater()
-                && !attacker.isBlind
-                && attacker.vehicle == null
-                && target is LivingEntity
+            //? if >1.8.9 {
+            && !attacker.onGround()
+            && !attacker.onClimbable()
+            //?} else {
+            /*&& !attacker.onGround
+            && !attacker.isClimbing
+            *///?}
+            && !attacker.isInWater()
+            && !attacker.isBlind
+            && attacker.vehicle == null
+            && target is LivingEntity
 
         if (!criticalHit) {
-            //? if >1.8.9 {
             mc.particleEngine.createTrackingEmitter(target, ParticleTypes.CRIT)
-            //?} else {
-            /*mc.particleManager.addEmitter(target, ParticleTypes.CRIT)
-            *///?}
         }
     }
 
@@ -139,21 +123,14 @@ object OverflowParticlesEventHandler {
         }
 
         if (target is LivingEntity) {
-            //? if >1.8.9 {
+            // 1.8.9 returns null for an empty hand
             val heldItem = attacker.mainHandItem
-            if (heldItem.isEnchanted()) {
+            if (heldItem != null && heldItem.isEnchanted()) {
                 return
             }
 
+            //~ if =1.8.9 'ENCHANTED_HIT' -> 'CRIT_MAGIC'
             mc.particleEngine.createTrackingEmitter(target, ParticleTypes.ENCHANTED_HIT)
-            //?} else {
-            /*val heldItem = attacker.itemInHand
-            if (heldItem != null && heldItem.hasEnchantments()) {
-                return
-            }
-
-            mc.particleManager.addEmitter(target, ParticleTypes.CRIT_MAGIC)
-            *///?}
         }
     }
 }

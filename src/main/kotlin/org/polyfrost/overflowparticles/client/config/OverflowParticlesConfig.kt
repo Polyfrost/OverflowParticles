@@ -1,6 +1,5 @@
 package org.polyfrost.overflowparticles.client.config
 
-import dev.isxander.particlesenhanced.config.ParticlesEnhancedConfig
 import org.apache.logging.log4j.LogManager
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.ENABLE_TOGGLE_KEY
@@ -175,36 +174,31 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
         var i = -1
         for (particle in orderedConfigs) {
             i++
-            try {
-                val name = particle.key.toString()
-                //? if >=1.16.5 {
-                 val t: Tree = if (particle.value.particleType == ParticleTypes.BLOCK) {
-                //?} else {
-                /*val t: Tree = if (particle.value.particleType == VanillaParticles.BLOCKS.id) {
-                *///?}
-                    Trees.fromObject(PerParticleConfigManager.blockSetting, name)
-                    //todo t.addDependency("hideMode", "hideRunning")
-                } else {
-                    Trees.fromObject(particle.value, name).also(particle.value::handle)
-                }
-                t[MetaKeys.TITLE] = particle.value.name
-                t[MetaKeys.DESCRIPTION] = "Settings for the ${particle.value.name} particle."
-                t[MetaKeys.ICON] = particle.value.icon()
-                t[MetaKeys.CATEGORY] = "General"
-                t[MetaKeys.SUBCATEGORY] = "Particles"
-                t[MetaKeys.ORDER] = i
-                t[MetaKeys.COLLAPSED] = particle.value.particleType !in priorityTypes
-                t.getProp("enabled")?.let { toggle ->
-                    toggle[MetaKeys.TITLE] = particle.value.name
-                    t.addMetadata(ENABLE_TOGGLE_KEY, toggle)
-                    t.disableAllUnless("enabled")
-                }
-                tree.put(t)
-            } catch (e: Exception) {
-                throw RuntimeException(e)
+            val name = particle.key.toString()
+            //? if >=1.16.5 {
+            val t: Tree = if (particle.value.particleType == ParticleTypes.BLOCK) {
+            //?} else {
+            /*val t: Tree = if (particle.value.particleType == VanillaParticles.BLOCKS.id) {
+            *///?}
+                Trees.fromObject(PerParticleConfigManager.blockSetting, name)
+                //todo t.addDependency("hideMode", "hideRunning")
+            } else {
+                Trees.fromObject(particle.value, name).also(particle.value::handle)
             }
+            t[MetaKeys.TITLE] = particle.value.name
+            t[MetaKeys.DESCRIPTION] = "Settings for the ${particle.value.name} particle."
+            t[MetaKeys.ICON] = particle.value.icon()
+            t[MetaKeys.CATEGORY] = "General"
+            t[MetaKeys.SUBCATEGORY] = "Particles"
+            t[MetaKeys.ORDER] = i
+            t[MetaKeys.COLLAPSED] = particle.value.particleType !in priorityTypes
+            t.getProp("enabled")?.let { toggle ->
+                toggle[MetaKeys.TITLE] = particle.value.name
+                t.addMetadata(ENABLE_TOGGLE_KEY, toggle)
+                t.disableAllUnless("enabled")
+            }
+            tree.put(t)
         }
         return tree
     }
-
 }
