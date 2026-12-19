@@ -5,11 +5,7 @@ import net.minecraft.world.entity.Entity;
 //? if >1.8.9
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-//? if >1.8.9 {
 import net.minecraft.world.level.Level;
-//?} else {
-/*import net.minecraft.world.World;
-*///?}
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
@@ -29,7 +25,7 @@ public abstract class Mixin_MultiplyDeathParticles extends Entity {
 
     @ModifyExpressionValue(method = "makePoofParticles", at = @At(value = "CONSTANT", args = "intValue=20"))
     //?} else {
-    /*public Mixin_MultiplyDeathParticles(World world) {
+    /*public Mixin_MultiplyDeathParticles(Level world) {
         super(world);
     }
 
@@ -50,7 +46,7 @@ public abstract class Mixin_MultiplyDeathParticles extends Entity {
     //? if >1.8.9 {
     @Inject(method = "makePoofParticles", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
     //?} else
-    //@Inject(method = "tickPostDeath", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;addParticle(Lnet/minecraft/entity/particle/ParticleType;DDDDDD[I)V"))
+    //@Inject(method = "tickPostDeath", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/entity/particle/ParticleType;DDDDDD[I)V"))
     private void overflowparticles$updateMultiplyState(CallbackInfo ci) {
         ParticleSpawner.setMultiplied(true);
     }

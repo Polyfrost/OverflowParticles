@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated to OneConfig 1.12.1
+- Raised the minimum Fabric Loader version to 0.19.5
+- Improved compatibility with other mods that change the same particle and entity code
 
 ## [1.2.11] - 2026-12-18
 

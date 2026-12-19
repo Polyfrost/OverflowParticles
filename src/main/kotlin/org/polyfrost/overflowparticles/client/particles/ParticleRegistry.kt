@@ -91,7 +91,7 @@ object ParticleRegistry {
     fun location(id: ParticleType<*>): ResourceLocation {
         return _cache.getOrPut(id) {
             //? if >=1.20.1 {
-            BuiltInRegistries.PARTICLE_TYPE.getKey(id) ?: ResourceLocation.tryParse("unknown")!!
+            BuiltInRegistries.PARTICLE_TYPE.getKey(id) ?: ResourceLocation.withDefaultNamespace("unknown")
             //?} else {
             /*id.name.lowercase().let { ResourceLocation(LEGACY_IDS[it] ?: it) }
             *///?}

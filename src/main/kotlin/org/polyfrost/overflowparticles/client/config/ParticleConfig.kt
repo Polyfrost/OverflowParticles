@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
-
 package org.polyfrost.overflowparticles.client.config
 
 import com.google.gson.JsonParser
@@ -7,7 +5,11 @@ import net.minecraft.core.particles.ParticleType
 import org.polyfrost.oneconfig.api.config.v1.MetaKeys
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.addDependency
-import org.polyfrost.oneconfig.api.config.v1.annotations.*
+import org.polyfrost.oneconfig.api.config.v1.annotations.Color
+import org.polyfrost.oneconfig.api.config.v1.annotations.Include
+import org.polyfrost.oneconfig.api.config.v1.annotations.RadioButton
+import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
+import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.set
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.IconSpec
@@ -74,6 +76,8 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
         }
     }
 
+    // IconSpec is the only way to show the particle texture as the entry icon
+    @OptIn(ExperimentalOneConfigUiApi::class)
     fun icon(): Any? {
         //? if >1.8.9 {
         val location = ParticleRegistry.location(particleType)
