@@ -3,6 +3,7 @@ package org.polyfrost.overflowparticles.mixin.client;
 import net.minecraft.client.particle.Particle;
 //? if >1.8.9
 import net.minecraft.world.phys.AABB;
+import org.polyfrost.overflowparticles.client.ParticlePreview;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -48,7 +49,7 @@ public abstract class Mixin_ParticleNoClip {
         }
         *///?}
 
-        if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.INSTANCE.getParticleNoClip()) {
+        if (ParticlePreview.active || OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.INSTANCE.getParticleNoClip()) {
             //? if >=1.16.5 {
             this.setBoundingBox(this.getBoundingBox().move(x, y, z));
             this.setLocationFromBoundingbox();

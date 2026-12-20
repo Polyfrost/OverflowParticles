@@ -16,6 +16,8 @@ import net.minecraft.client.particle.Particle;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles;
+//? if <1.21.10
+//import org.polyfrost.overflowparticles.client.utils.ParticleBlend;
 import org.polyfrost.overflowparticles.client.utils.ParticleSpawner;
 import org.polyfrost.compose.render.PolyColor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,17 +35,17 @@ public abstract class Mixin_ApplyCustomParticleColors {
     //? if =1.8.9 {
     /*@ModifyVariable(method = "color(FFFF)Lnet/minecraft/client/render/vertex/BufferBuilder;", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private float overflowparticles$red(float value) {
-        return OverflowParticlesClient.isRendering() ? overflowparticles$adjust(OverflowParticlesClient.getRenderingEntity(), value, PolyColor::getRed) : value;
+        return OverflowParticlesClient.isRendering() ? overflowparticles$tint(OverflowParticlesClient.getRenderingEntity(), value, PolyColor::getRed) : value;
     }
 
     @ModifyVariable(method = "color(FFFF)Lnet/minecraft/client/render/vertex/BufferBuilder;", at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private float overflowparticles$green(float value) {
-        return OverflowParticlesClient.isRendering() ? overflowparticles$adjust(OverflowParticlesClient.getRenderingEntity(), value, PolyColor::getGreen) : value;
+        return OverflowParticlesClient.isRendering() ? overflowparticles$tint(OverflowParticlesClient.getRenderingEntity(), value, PolyColor::getGreen) : value;
     }
 
     @ModifyVariable(method = "color(FFFF)Lnet/minecraft/client/render/vertex/BufferBuilder;", at = @At("HEAD"), ordinal = 2, argsOnly = true)
     private float overflowparticles$blue(float value) {
-        return OverflowParticlesClient.isRendering() ? overflowparticles$adjust(OverflowParticlesClient.getRenderingEntity(), value, PolyColor::getBlue) : value;
+        return OverflowParticlesClient.isRendering() ? overflowparticles$tint(OverflowParticlesClient.getRenderingEntity(), value, PolyColor::getBlue) : value;
     }
 
     @ModifyVariable(method = "color(FFFF)Lnet/minecraft/client/render/vertex/BufferBuilder;", at = @At("HEAD"), ordinal = 3, argsOnly = true)
@@ -53,17 +55,17 @@ public abstract class Mixin_ApplyCustomParticleColors {
     *///?} elif forge_like {
     /*@ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;rCol:F"))
     private float overflowparticles$redirectRCol(float original) {
-        return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getRed);
+        return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getRed);
     }
 
     @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;gCol:F"))
     private float overflowparticles$redirectGCol(float original) {
-        return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getGreen);
+        return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getGreen);
     }
 
     @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;bCol:F"))
     private float overflowparticles$redirectBCol(float original) {
-        return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getBlue);
+        return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getBlue);
     }
 
     @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/Particle;alpha:F"))
@@ -100,22 +102,31 @@ public abstract class Mixin_ApplyCustomParticleColors {
     //?} else {
     /*@ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;rCol:F"))
     private float overflowparticles$redirectRCol(float original) {
-        return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getRed);
+        return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getRed);
     }
 
     @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;gCol:F"))
     private float overflowparticles$redirectGCol(float original) {
-        return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getGreen);
+        return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getGreen);
     }
 
     @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;bCol:F"))
     private float overflowparticles$redirectBCol(float original) {
-        return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getBlue);
+        return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getBlue);
     }
 
     @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;alpha:F"))
     private float overflowparticles$redirectAlpha(float original) {
         return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getAlpha);
+    }
+    *///?}
+
+    //? if <1.21.10 {
+    /*@Unique
+    private static float overflowparticles$tint(Particle particle, float original, ToIntFunction<PolyColor> pick) {
+        ParticleConfig config = PerParticleConfigManager.getConfig(particle);
+        boolean invert = config != null && config.getBlendMode() == ParticleBlend.INVERT;
+        return overflowparticles$adjust(particle, invert ? 1f : original, pick);
     }
     *///?}
 

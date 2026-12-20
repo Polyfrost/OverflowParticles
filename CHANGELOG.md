@@ -1,3 +1,11 @@
+## 1.3.0
+- Added Blend Modes
+- Added a live preview
+- Hide My Potion Particles also hides effect particles the server sends around you
+- Fade Start at 1 no longer fades from the beginning
+- Clarified settings text
+- Updated to OneConfig 1.12.1
+
 ## 1.2.11
 - Particle settings are now shared between 1.8.9 and newer versions, and 1.8.9 settings are moved over automatically
 - Fixed settings saved by another Minecraft version showing up as untitled particles

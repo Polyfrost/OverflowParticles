@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleType;
 /*import net.minecraft.client.entity.particle.FireworksParticles;
 import net.minecraft.entity.particle.ParticleType;
 *///?}
+import org.polyfrost.overflowparticles.client.ParticlePreview;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
@@ -54,7 +55,7 @@ public class Mixin_SetParticleIds {
             ParticleIdentifier.set(effect, VanillaParticles.ITEM_EAT_BREAK.getId());
         }
 
-        if (!overflowparticles$shouldSpawn(ParticleIdentifier.get(effect))) {
+        if (ParticlePreview.capture(effect) || !overflowparticles$shouldSpawn(ParticleIdentifier.get(effect))) {
             ci.cancel();
         }
     }
@@ -91,7 +92,7 @@ public class Mixin_SetParticleIds {
             ParticleIdentifier.set(effect, VanillaParticles.FIREWORK_SPARK.getId());
         }
 
-        if (!overflowparticles$shouldSpawn(ParticleIdentifier.get(effect))) {
+        if (ParticlePreview.capture(effect) || !overflowparticles$shouldSpawn(ParticleIdentifier.get(effect))) {
             ci.cancel();
         }
     }

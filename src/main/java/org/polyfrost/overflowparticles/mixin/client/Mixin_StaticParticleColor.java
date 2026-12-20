@@ -5,7 +5,15 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.particle.SingleQuadParticle;
 //?} else
 //import net.minecraft.client.particle.Particle;
+//? if >1.8.9 && <1.21.10
+//import net.minecraft.client.particle.Particle;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
+//? if <1.21.10 {
+/*import org.polyfrost.overflowparticles.client.ParticlePreview;
+import org.polyfrost.overflowparticles.client.config.ParticleConfig;
+import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
+import org.polyfrost.overflowparticles.client.utils.ParticleBlend;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,6 +49,11 @@ public class Mixin_StaticParticleColor {
             )
     )
     private int overflowparticles$staticParticleColor(int original) {
+        //? if <1.21.10 {
+        /*if (ParticlePreview.active) return STATIC_PARTICLE_COLOR;
+        ParticleConfig config = PerParticleConfigManager.getConfig((Particle) (Object) this);
+        if (config != null && config.getBlendMode() == ParticleBlend.INVERT) return STATIC_PARTICLE_COLOR;
+        *///?}
         return OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isStaticParticleColor()
                 ? STATIC_PARTICLE_COLOR
                 : original;

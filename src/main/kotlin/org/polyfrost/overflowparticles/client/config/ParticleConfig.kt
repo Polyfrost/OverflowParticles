@@ -11,6 +11,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.*
 import org.polyfrost.oneconfig.api.config.v1.set
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.IconSpec
+import org.polyfrost.overflowparticles.client.ParticlePreview
 import org.polyfrost.overflowparticles.client.particles.ParticleRegistry
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles
 import org.polyfrost.overflowparticles.client.utils.IconIndex
@@ -34,6 +35,13 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
     @Color(title = "Color")
     var color = PolyColor(-1)
 
+    @Dropdown(
+        title = "Blend Mode",
+        description = "How the particles mix with what is behind them.",
+        options = ["Normal", "Additive", "Multiply", "Screen", "Invert", "Subtract", "Darken", "Lighten"]
+    )
+    var blendMode = 0
+
     @Switch(title = "Fade", description = "Make particles fade rather than just disappearing.")
     var fade = false
 
@@ -47,6 +55,9 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
     @Slider(title = "Amount (×)", min = 0f, max = 10f, step = 0.1f)
     var multiplier = 1f
 
+    @Button(title = "Preview", description = "Show this particle in the preview. Changing one of its settings does the same.", text = "Show")
+    fun preview() = ParticlePreview.show(this)
+
     fun handle(t: Tree) {
 //        val particle = ParticleRegistry.of(particleType) ?: throw IllegalArgumentException("Invalid particle type: ${ParticleRegistry.location(particleType)}")
         val particle = ParticleRegistry.of(particleType) ?: return
@@ -59,6 +70,7 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
             t.remove("customColor")
             t.remove("colorMode")
             t.remove("color")
+            t.remove("blendMode")
         }
 
         if (particle.isFireworkTriggered) {

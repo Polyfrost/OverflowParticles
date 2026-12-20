@@ -27,6 +27,11 @@ fun color(color: Int, targetColor: Float, config: ParticleConfig): Float {
     return targetColor
 }
 
+const val FULL_BRIGHT = 0xF000F0
+
+fun invertTint(config: ParticleConfig): Int =
+    if (config.customColor) config.color.red shl 16 or (config.color.green shl 8) or config.color.blue else 0xFFFFFF
+
 fun colorInt(color: Int, targetColor: Float, cfg: ParticleConfig): Int {
     return (color(color, targetColor, cfg) * 255f).toInt()
 }

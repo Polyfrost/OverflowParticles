@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 //?}
 import org.polyfrost.overflowparticles.client.OverflowParticlesClient;
+import org.polyfrost.overflowparticles.client.ParticlePreview;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
@@ -26,14 +27,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import org.polyfrost.overflowparticles.client.utils.ParticleBlend;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >1.8.9 {
+import com.llamalad7.mixinextras.injector.ModifyReceiver;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 //?} else {
 /^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.world.entity.Entity;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 ^///?}
 import net.minecraft.client.particle.ParticleEngine;
 *///?}
@@ -59,7 +70,10 @@ public class Mixin_TrackRenderState {
         }
     }
     //?} elif >1.8.9 {
-    /*@WrapOperation(
+    /*@Unique
+    private static BufferBuilder overflowparticles$builder;
+
+    @WrapOperation(
             method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
             at = @At(
                     value = "INVOKE",
@@ -84,14 +98,50 @@ public class Mixin_TrackRenderState {
         }
 
         if (config == null || config.getParticleType() == VanillaParticles.BLOCKS.getId()) {
-            original.call(instance, vertexConsumer, camera, tickDelta);
+            original.call(instance, overflowparticles$blend(vertexConsumer, ParticleBlend.NORMAL), camera, tickDelta);
             return;
         }
 
         OverflowParticlesClient.setRendering(true);
         OverflowParticlesClient.setRenderingEntity(instance);
-        original.call(instance, vertexConsumer, camera, tickDelta);
+        original.call(instance, overflowparticles$blend(vertexConsumer, config.getBlendMode()), camera, tickDelta);
         OverflowParticlesClient.setRendering(false);
+    }
+
+    @Unique
+    private static VertexConsumer overflowparticles$blend(VertexConsumer consumer, int mode) {
+        VertexConsumer current = overflowparticles$builder != null ? overflowparticles$builder : consumer;
+        if (ParticleBlend.isActive(mode) || !(current instanceof BufferBuilder builder)) {
+            return current;
+        }
+        MeshData mesh = builder.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+        ParticleBlend.switchTo(mode);
+        overflowparticles$builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        return overflowparticles$builder;
+    }
+
+    @ModifyReceiver(
+            method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferBuilder;build()Lcom/mojang/blaze3d/vertex/MeshData;")
+    )
+    private BufferBuilder overflowparticles$buildCurrent(BufferBuilder builder) {
+        BufferBuilder current = overflowparticles$builder != null ? overflowparticles$builder : builder;
+        overflowparticles$builder = null;
+        return current;
+    }
+
+    @Inject(
+            method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
+            at = {
+                    @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleRenderType;begin(Lcom/mojang/blaze3d/vertex/Tesselator;Lnet/minecraft/client/renderer/texture/TextureManager;)Lcom/mojang/blaze3d/vertex/BufferBuilder;"),
+                    @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;depthMask(Z)V")
+            }
+    )
+    private void overflowparticles$resetBlend(CallbackInfo ci) {
+        ParticleBlend.reset();
     }
     *///?} else {
     /*@WrapWithCondition(
@@ -121,28 +171,57 @@ public class Mixin_TrackRenderState {
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
         if (config == null || config.getParticleType() == VanillaParticles.BLOCKS.getId()) {
+            overflowparticles$blend(bufferBuilder, ParticleBlend.NORMAL);
             return true;
         }
         if (!config.getEnabled()) {
             return false;
         }
         // Mixin_ApplyCustomParticleColors recolors this particle's vertices while this is set.
-        if (config.getCustomColor() && config.getParticleType() != VanillaParticles.FOOTSTEP.getId()) {
+        if ((config.getCustomColor() || config.getBlendMode() == ParticleBlend.INVERT) && config.getParticleType() != VanillaParticles.FOOTSTEP.getId()) {
             OverflowParticlesClient.setRenderingEntity(instance);
             OverflowParticlesClient.setRendering(true);
         }
+        overflowparticles$blend(bufferBuilder, config.getBlendMode());
         return true;
+    }
+
+    @Unique
+    private static boolean overflowparticles$lit;
+
+    @Unique
+    private static void overflowparticles$blend(BufferBuilder buffer, int mode) {
+        if (ParticleBlend.isActive(mode)) {
+            return;
+        }
+        if (!overflowparticles$lit) {
+            Tesselator.getInstance().end();
+            buffer.begin(7, DefaultVertexFormat.PARTICLE);
+        }
+        ParticleBlend.switchTo(mode);
+    }
+
+    @Inject(method = "renderLit(Lnet/minecraft/entity/Entity;F)V", at = @At("HEAD"))
+    private void overflowparticles$startLit(CallbackInfo ci) {
+        overflowparticles$lit = true;
+    }
+
+    @Inject(method = "render(Lnet/minecraft/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/vertex/Tesselator;end()V", shift = At.Shift.AFTER))
+    private void overflowparticles$resetBlend(CallbackInfo ci) {
+        ParticleBlend.reset();
     }
 
     @Inject(method = {"render(Lnet/minecraft/entity/Entity;F)V", "renderLit(Lnet/minecraft/entity/Entity;F)V"}, at = @At("RETURN"))
     private void overflowparticles$stopRendering(CallbackInfo ci) {
         OverflowParticlesClient.setRendering(false);
+        overflowparticles$lit = false;
+        ParticleBlend.reset();
     }
     *///?}
 
     @Unique
     private static boolean overflowparticles$insideShield(Particle instance, double camX, double camY, double camZ, float partialTick) {
-        if (!OverflowParticlesConfig.getModEnabled() || !OverflowParticlesConfig.getParticleShield()) {
+        if (ParticlePreview.active || !OverflowParticlesConfig.getModEnabled() || !OverflowParticlesConfig.getParticleShield()) {
             return false;
         }
 

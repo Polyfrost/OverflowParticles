@@ -15,6 +15,7 @@ import net.minecraft.network.protocol.game.ClientboundDamageEventPacket
 import net.minecraft.core.particles.ParticleTypes
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.PacketEvent
+import org.polyfrost.oneconfig.api.event.v1.events.WorldEvent
 import org.polyfrost.oneconfig.utils.v1.dsl.mc
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig
 import org.polyfrost.overflowparticles.client.event.AttackEntityEvent
@@ -39,6 +40,8 @@ object OverflowParticlesEventHandler {
     private val damagedEntities: MutableSet<Entity> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     fun initialize() {
+        eventHandler { _: WorldEvent.Unload -> ParticlePreview.clear() }.register()
+
         eventHandler { event: PacketEvent.Receive ->
             if (!OverflowParticlesConfig.modEnabled || OverflowParticlesConfig.invulnerabilityCheck == OverflowParticlesConfig.INVULNERABILITY_OFF) {
                 return@eventHandler

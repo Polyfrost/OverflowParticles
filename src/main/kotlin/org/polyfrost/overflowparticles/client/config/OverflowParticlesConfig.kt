@@ -14,6 +14,8 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.disableAllUnless
 import org.polyfrost.oneconfig.api.config.v1.set
+import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
+import org.polyfrost.overflowparticles.client.ParticlePreview
 import org.polyfrost.overflowparticles.client.particles.ParticleRegistry
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles
 
@@ -112,12 +114,22 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
 
     // The config file is shared between game versions, and OneConfig re-adds saved keys this version doesn't
     // register. Hide those keys from search but keep them, so the other version's settings survive a save.
+    @OptIn(ExperimentalOneConfigUiApi::class)
     override fun onInitialized(tree: Tree) {
+        tree.addMetadata("preview", ParticlePreview)
         val known = PerParticleConfigManager.configs.keys.mapTo(HashSet()) { it.toString() }
         if (mergeLegacyParticles(tree, known)) save()
         for ((key, node) in tree.map) {
             if (node is Tree && ':' in key && !key.startsWith("reserved:") && key !in known) {
                 node[MetaKeys.HIDDEN] = true
+            }
+        }
+        for ((key, config) in PerParticleConfigManager.configs) {
+            for (node in (tree.get(key.toString()) as? Tree ?: continue).map.values) {
+                (node as? Property<*>)?.addCallback {
+                    ParticlePreview.show(config)
+                    false
+                }
             }
         }
     }

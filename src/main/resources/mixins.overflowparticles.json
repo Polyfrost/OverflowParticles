@@ -4,6 +4,7 @@
     "required": true,
     "package": "org.polyfrost.overflowparticles.mixin",
     "refmap": "mixins.overflowparticles.refmap.json",
+    "plugin": "org.polyfrost.overflowparticles.OverflowParticlesMixinPlugin",
     "verbose": true,
     "injectors": {
         "defaultRequire": 1
