@@ -46,6 +46,7 @@ import com.mojang.blaze3d.pipeline.BlendFunction
 import com.mojang.blaze3d.pipeline.RenderPipeline
 *///?} elif >1.8.9 {
 /*import com.mojang.blaze3d.systems.RenderSystem
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.client.renderer.ShaderInstance
 import org.lwjgl.opengl.GL
@@ -222,6 +223,9 @@ object ParticleBlend {
     fun isActive(mode: Int) = mode == active
 
     //? if >1.8.9 {
+    // VulkanMod has no OpenGL context, so a raw GL call crashes
+    private val vulkan = FabricLoader.getInstance().isModLoaded("vulkanmod")
+
     private class Fade(val shader: ShaderInstance) {
         val uniform = GL20.glGetUniformLocation(shader.id, BlendShader.NEUTRAL)
     }
@@ -230,7 +234,7 @@ object ParticleBlend {
     private var gui: Fade? = null
 
     private fun fade(neutral: Float?) {
-        if (GL.getCapabilities().glProgramUniform1i == 0L) return
+        if (vulkan || GL.getCapabilities().glProgramUniform1i == 0L) return
         val value = if (neutral == null) 0 else 1 + neutral.toInt()
         world = fade(world, GameRenderer.getParticleShader(), value)
         gui = fade(gui, GameRenderer.getPositionTexShader(), value)
@@ -289,15 +293,15 @@ object ParticleBlend {
         if (active == NORMAL) blendWasOn = GL11.glIsEnabled(GL11.GL_BLEND)
         active = mode
         fade(neutral(mode))
-        GL20.glBlendEquationSeparate(
-            when (mode) {
-                SUBTRACT -> GL14.GL_FUNC_REVERSE_SUBTRACT
-                DARKEN -> GL14.GL_MIN
-                LIGHTEN -> GL14.GL_MAX
-                else -> GL14.GL_FUNC_ADD
-            },
-            GL14.GL_FUNC_ADD,
-        )
+        val equation = when (mode) {
+            SUBTRACT -> GL14.GL_FUNC_REVERSE_SUBTRACT
+            DARKEN -> GL14.GL_MIN
+            LIGHTEN -> GL14.GL_MAX
+            else -> GL14.GL_FUNC_ADD
+        }
+        //? if >1.8.9
+        if (vulkan) RenderSystem.blendEquation(equation) else
+        GL20.glBlendEquationSeparate(equation, GL14.GL_FUNC_ADD)
         if (mode == NORMAL) {
             //? if >1.8.9 {
             RenderSystem.defaultBlendFunc()
