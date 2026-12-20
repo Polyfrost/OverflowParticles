@@ -24,9 +24,9 @@ Block particles have their own options. You can hide the ones from mining and br
 A few extras:
 
 - Always show crit and sharpness particles, even on normal hits
-- "Clean View" hides your own potion particles in first person
+- "Hide My Potion Particles" hides your own potion particles in first person
 - Let particles pass through blocks
-- "Static Particle Color" renders particles at full brightness
+- "Ignore Lighting on Particles" renders particles at full brightness
 
 ## Supported versions
 

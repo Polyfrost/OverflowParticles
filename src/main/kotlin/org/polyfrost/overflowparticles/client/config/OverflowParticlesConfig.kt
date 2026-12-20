@@ -42,7 +42,7 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
 
     @Switch(
         title = "Ignore Lighting on Particles",
-        description = "Particles stay fully bright, even in the dark. Can raise FPS.",
+        description = "Particles stay fully bright, even in the dark.",
         subcategory = "Features"
     )
     @JvmStatic

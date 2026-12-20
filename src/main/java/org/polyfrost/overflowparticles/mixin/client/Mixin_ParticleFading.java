@@ -99,7 +99,7 @@ public abstract class Mixin_ParticleFading {
         }
 
         if (fade) {
-            if (!(fadeStart >= 0.0f) || fadeStart >= 1.0f || Float.isInfinite(fadeStart)) {
+            if (!(fadeStart >= 0.0f) || fadeStart > 1.0f || Float.isInfinite(fadeStart)) {
                 fadeStart = 0.0f;
             }
 
