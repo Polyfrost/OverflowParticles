@@ -41,7 +41,8 @@ public class Mixin_CleanView {
         }
 
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!self.equals(Minecraft.getInstance().player)) {
+        LivingEntity player = Minecraft.getInstance().player;
+        if (player == null || !self.equals(player)) {
             return false;
         }
 
@@ -73,7 +74,8 @@ public class Mixin_CleanView {
         }
 
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!self.equals(Minecraft.getInstance().player)) {
+        LivingEntity player = Minecraft.getInstance().player;
+        if (player == null || !self.equals(player)) {
             return false;
         }
 

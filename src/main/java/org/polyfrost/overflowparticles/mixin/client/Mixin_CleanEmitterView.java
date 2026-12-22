@@ -17,13 +17,16 @@ public abstract class Mixin_CleanEmitterView extends Particle {
     @Final
     private Entity entity;
 
+    // never runs, Mixin only copies the members below into the target
+    @SuppressWarnings("NullAway")
     public Mixin_CleanEmitterView() {
         super(null, 0, 0, 0, 0, 0, 0);
     }
 
     @WrapMethod(method = "tick")
     private void overflowparticles$inline$cleanView(Operation<Void> original) {
-        if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && this.entity.equals(Minecraft.getInstance().player)) {
+        Entity player = Minecraft.getInstance().player;
+        if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && player != null && this.entity.equals(player)) {
             this.remove();
         } else {
             original.call();

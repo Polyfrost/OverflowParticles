@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleType;
 /*import net.minecraft.client.entity.particle.FireworksParticles;
 import net.minecraft.entity.particle.ParticleType;
 *///?}
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.overflowparticles.client.ParticlePreview;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
@@ -30,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public class Mixin_SetParticleIds {
     //? if >1.8.9 {
     @Unique
-    private ParticleType<?> overflowparticles$currentType;
+    private @Nullable ParticleType<?> overflowparticles$currentType;
 
     @Inject(
             method = "createParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)Lnet/minecraft/client/particle/Particle;",
@@ -48,7 +49,9 @@ public class Mixin_SetParticleIds {
             )
     )
     private Particle overflowparticles$setType(Particle effect) {
-        effect.overflowparticles$setId(overflowparticles$currentType);
+        if (overflowparticles$currentType != null) {
+            effect.overflowparticles$setId(overflowparticles$currentType);
+        }
         return effect;
     }
 
@@ -63,10 +66,10 @@ public class Mixin_SetParticleIds {
         }
     }
     //?} else {
-    /*@Unique private ParticleType overflowparticles$currentType;
+    /*@Unique private @Nullable ParticleType overflowparticles$currentType;
 
     @WrapMethod(method = "addParticle(IDDDDDD[I)Lnet/minecraft/client/particle/Particle;")
-    private Particle overflowparticles$inline$captureTypeA(int type, double d, double e, double f, double g, double h, double i, int[] parameters, Operation<Particle> original) {
+    private @Nullable Particle overflowparticles$inline$captureTypeA(int type, double d, double e, double f, double g, double h, double i, int[] parameters, Operation<Particle> original) {
         overflowparticles$currentType = ParticleType.byId(type);
         return overflowparticles$shouldSpawn(overflowparticles$currentType) ? original.call(type, d, e, f, g, h, i, parameters) : null;
     }
@@ -79,7 +82,9 @@ public class Mixin_SetParticleIds {
             )
     )
     private Particle overflowparticles$setType(Particle effect) {
-        effect.overflowparticles$setId(overflowparticles$currentType);
+        if (overflowparticles$currentType != null) {
+            effect.overflowparticles$setId(overflowparticles$currentType);
+        }
         return effect;
     }
 
@@ -97,9 +102,9 @@ public class Mixin_SetParticleIds {
 
     @Unique
     //? if >1.8.9 {
-    private boolean overflowparticles$shouldSpawn(ParticleType<?> type) {
+    private boolean overflowparticles$shouldSpawn(@Nullable ParticleType<?> type) {
     //?} else
-    //private boolean overflowparticles$shouldSpawn(ParticleType type) {
+    //private boolean overflowparticles$shouldSpawn(@Nullable ParticleType type) {
         if (!OverflowParticlesConfig.getModEnabled() || type == null) {
             return true;
         }

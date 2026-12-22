@@ -8,6 +8,7 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 //?} else
 //import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.overflowparticles.client.BlendingRenderState;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(QuadParticleGroup.class)
 public class Mixin_BlendParticles {
     @Unique
-    private BlendingRenderState overflowparticles$blending;
+    private @Nullable BlendingRenderState overflowparticles$blending;
 
     @ModifyArg(
             method = "extractRenderState",

@@ -16,8 +16,10 @@ import net.minecraft.client.particle.Particle;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles;
-//? if <1.21.10
-//import org.polyfrost.overflowparticles.client.utils.ParticleBlend;
+//? if <1.21.10 {
+/*import org.jspecify.annotations.Nullable;
+import org.polyfrost.overflowparticles.client.utils.ParticleBlend;
+*///?}
 import org.polyfrost.overflowparticles.client.utils.ParticleSpawner;
 import org.polyfrost.compose.render.PolyColor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -107,14 +109,14 @@ public abstract class Mixin_ApplyCustomParticleColors {
 
     //? if <1.21.10 {
     /*@Unique
-    private static float overflowparticles$tint(Particle particle, float original, ToIntFunction<PolyColor> pick) {
+    private static float overflowparticles$tint(@Nullable Particle particle, float original, ToIntFunction<PolyColor> pick) {
         ParticleConfig config = PerParticleConfigManager.getConfig(particle);
         boolean invert = config != null && config.getBlendMode() == ParticleBlend.INVERT;
         return overflowparticles$adjust(particle, invert ? 1f : original, pick);
     }
 
     @Unique
-    private static float overflowparticles$adjust(Particle particle, float original, ToIntFunction<PolyColor> pick) {
+    private static float overflowparticles$adjust(@Nullable Particle particle, float original, ToIntFunction<PolyColor> pick) {
         ParticleConfig config = PerParticleConfigManager.getConfig(particle);
         if (config == null || !config.getCustomColor() || config.getParticleType().equals(VanillaParticles.FOOTSTEP.getId())) {
             return original;

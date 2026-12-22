@@ -37,6 +37,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import org.jspecify.annotations.Nullable;
 //?} else {
 /^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -69,7 +70,7 @@ public class Mixin_TrackRenderState {
     }
     //?} elif >1.8.9 {
     /*@Unique
-    private static BufferBuilder overflowparticles$builder;
+    private static @Nullable BufferBuilder overflowparticles$builder;
 
     @WrapOperation(
             method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
