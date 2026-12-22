@@ -1,7 +1,5 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 //? if >1.8.9 {
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
@@ -18,18 +16,23 @@ import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.utils.ParticleSpawner;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >1.8.9 {
 @Mixin(value = ClientLevel.class, priority = 999)
 public class Mixin_CustomParticleSpawner {
-    @WrapMethod(
+    @Inject(
             //? if >=1.21.4 {
-            method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V"
+            method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V",
             //?} else {
-            /*method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V"
+            /*method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V",
             *///?}
+            at = @At("HEAD"),
+            cancellable = true
     )
-    private void overflowparticles$inline$useCustomSpawner(
+    private void overflowparticles$useCustomSpawner(
             ParticleOptions options,
             boolean ignoreRange,
             //? if >=1.21.4 {
@@ -41,18 +44,15 @@ public class Mixin_CustomParticleSpawner {
             double xOffset,
             double yOffset,
             double zOffset,
-            Operation<Void> original
+            CallbackInfo ci
     ) {
-        if (!overflowparticles$replaceSpawn(options, ignoreRange, x, y, z, xOffset, yOffset, zOffset)) {
-            //? if >=1.21.4 {
-            original.call(options, ignoreRange, alwaysShow, x, y, z, xOffset, yOffset, zOffset);
-            //?} else
-            //original.call(options, ignoreRange, x, y, z, xOffset, yOffset, zOffset);
+        if (overflowparticles$replaceSpawn(options, ignoreRange, x, y, z, xOffset, yOffset, zOffset)) {
+            ci.cancel();
         }
     }
 
-    @WrapMethod(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V")
-    private void overflowparticles$inline$useCustomSpawnerNoRange(
+    @Inject(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V", at = @At("HEAD"), cancellable = true)
+    private void overflowparticles$useCustomSpawnerNoRange(
             ParticleOptions options,
             double x,
             double y,
@@ -60,10 +60,10 @@ public class Mixin_CustomParticleSpawner {
             double xOffset,
             double yOffset,
             double zOffset,
-            Operation<Void> original
+            CallbackInfo ci
     ) {
-        if (!overflowparticles$replaceSpawn(options, false, x, y, z, xOffset, yOffset, zOffset)) {
-            original.call(options, x, y, z, xOffset, yOffset, zOffset);
+        if (overflowparticles$replaceSpawn(options, false, x, y, z, xOffset, yOffset, zOffset)) {
+            ci.cancel();
         }
     }
 
@@ -107,8 +107,8 @@ public class Mixin_CustomParticleSpawner {
 public class Mixin_CustomParticleSpawner {
     @Shadow @Final public boolean isClient;
 
-    @WrapMethod(method = "addParticle(IZDDDDDD[I)V")
-    private void overflowparticles$inline$useCustomSpawner(
+    @Inject(method = "addParticle(IZDDDDDD[I)V", at = @At("HEAD"), cancellable = true)
+    private void overflowparticles$useCustomSpawner(
             int particleId,
             boolean ignoreRange,
             double x,
@@ -118,10 +118,10 @@ public class Mixin_CustomParticleSpawner {
             double yOffset,
             double zOffset,
             int[] parameters,
-            Operation<Void> original
+            CallbackInfo ci
     ) {
-        if (!overflowparticles$replaceSpawn(particleId, ignoreRange, x, y, z, xOffset, yOffset, zOffset, parameters)) {
-            original.call(particleId, ignoreRange, x, y, z, xOffset, yOffset, zOffset, parameters);
+        if (overflowparticles$replaceSpawn(particleId, ignoreRange, x, y, z, xOffset, yOffset, zOffset, parameters)) {
+            ci.cancel();
         }
     }
 

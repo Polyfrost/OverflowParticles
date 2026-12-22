@@ -1,15 +1,14 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.state.BlockState;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.10 {
 @Mixin(ClientLevel.class)
@@ -17,19 +16,20 @@ import org.spongepowered.asm.mixin.Mixin;
 /*@Mixin(ParticleEngine.class)
 *///?}
 public class Mixin_CancelBreakingParticles {
-    @WrapMethod(
+    @Inject(
             //? if >=1.21.10 {
-            method = "addDestroyBlockEffect"
+            method = "addDestroyBlockEffect",
             //?} elif >1.8.9 {
-            /*method = "destroy"
+            /*method = "destroy",
             *///?} else {
-            /*method = "addBlockMiningParticles(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"
+            /*method = "addBlockMiningParticles(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V",
             *///?}
+            at = @At("HEAD"),
+            cancellable = true
     )
-    private void overflowparticles$cancelBlockDestroy(BlockPos pos, BlockState state, Operation<Void> original) {
+    private void overflowparticles$cancelBlockDestroy(CallbackInfo ci) {
         if (OverflowParticlesConfig.getModEnabled() && (!PerParticleConfigManager.getConfigByType(VanillaParticles.BLOCKS).getEnabled() || PerParticleConfigManager.getBlockSetting().getHideDigging())) {
-            return;
+            ci.cancel();
         }
-        original.call(pos, state);
     }
 }

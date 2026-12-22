@@ -1,13 +1,14 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.world.phys.AABB;
 import org.polyfrost.overflowparticles.client.ParticlePreview;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.16.5 {
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -31,8 +32,8 @@ public abstract class Mixin_ParticleNoClip {
     /*public Level world;
     *///?}
 
-    @WrapMethod(method = "move(DDD)V")
-    private void overflowparticles$inline$enableNoClip(double x, double y, double z, Operation<Void> original) {
+    @Inject(method = "move(DDD)V", at = @At("HEAD"), cancellable = true)
+    private void overflowparticles$enableNoClip(double x, double y, double z, CallbackInfo ci) {
         //? if >=1.16.5 {
         boolean clientParticle = this.level == null || this.level.isClientSide();
         //?} else
@@ -45,8 +46,7 @@ public abstract class Mixin_ParticleNoClip {
             /*this.setShape(this.getBoundingBox().moved(x, y, z));
             this.setPositionFromShape();
             *///?}
-        } else {
-            original.call(x, y, z);
+            ci.cancel();
         }
     }
 

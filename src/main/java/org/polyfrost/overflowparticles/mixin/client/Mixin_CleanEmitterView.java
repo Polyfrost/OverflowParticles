@@ -1,7 +1,5 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.TrackingEmitter;
@@ -10,6 +8,9 @@ import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TrackingEmitter.class)
 public abstract class Mixin_CleanEmitterView extends Particle {
@@ -23,13 +24,12 @@ public abstract class Mixin_CleanEmitterView extends Particle {
         super(null, 0, 0, 0, 0, 0, 0);
     }
 
-    @WrapMethod(method = "tick")
-    private void overflowparticles$inline$cleanView(Operation<Void> original) {
+    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+    private void overflowparticles$cleanView(CallbackInfo ci) {
         Entity player = Minecraft.getInstance().player;
         if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && player != null && this.entity.equals(player)) {
             this.remove();
-        } else {
-            original.call();
+            ci.cancel();
         }
     }
 }
