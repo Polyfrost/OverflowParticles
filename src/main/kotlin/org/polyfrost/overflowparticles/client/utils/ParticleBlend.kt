@@ -237,7 +237,7 @@ object ParticleBlend {
 
     //? if >1.8.9 {
     // VulkanMod has no OpenGL context, so a raw GL call crashes
-    private val vulkan = FabricLoader.getInstance().isModLoaded("vulkanmod")
+    internal val vulkan = FabricLoader.getInstance().isModLoaded("vulkanmod")
 
     private class Fade(val shader: ShaderInstance) {
         val uniform = GL20.glGetUniformLocation(shader.id, BlendShader.NEUTRAL)
