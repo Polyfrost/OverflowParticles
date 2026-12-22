@@ -158,7 +158,7 @@ object ParticlePreview : ConfigPreview {
         //?}
         when (type) {
             VanillaParticles.CRITICAL.id, VanillaParticles.CRITICAL_MAGIC.id -> if (tick % 30 < 3) burst(config)
-            in singles -> if (tick % 30 == 0) spawn(type, 0.0, 0.9, 0.6, if (type in explosions) 1.0 else 0.0, 0.0, 0.0)
+            in singles -> if (tick % 30 == 0) spawn(0.0, 0.9, 0.6, if (type in explosions) 1.0 else 0.0, 0.0, 0.0)
             else -> if (tick % 2 == 0) single(type)
         }
     }
@@ -175,15 +175,15 @@ object ParticlePreview : ConfigPreview {
             VanillaParticles.PORTAL.id, VanillaParticles.ENCHANTMENT_RUNE.id,
             //? if >1.8.9
             VanillaParticles.NAUTILUS.id,
-            -> spawn(type, x, y, z, random(), -Random.nextDouble(), random())
+            -> spawn(x, y, z, random(), -Random.nextDouble(), random())
 
-            VanillaParticles.NOTE.id -> spawn(type, x, y, z, Random.nextDouble(), 0.0, 0.0)
+            VanillaParticles.NOTE.id -> spawn(x, y, z, Random.nextDouble(), 0.0, 0.0)
 
             //? if 1.8.9 {
-            /*VanillaParticles.REDSTONE.id -> spawn(type, x, y, z, 0.0, 0.0, 0.0)
-            VanillaParticles.MOB_POTION.id, VanillaParticles.BEACON_EFFECT.id -> spawn(type, x, y, z, 0.2, 0.9, 1.0)
+            /*VanillaParticles.REDSTONE.id -> spawn(x, y, z, 0.0, 0.0, 0.0)
+            VanillaParticles.MOB_POTION.id, VanillaParticles.BEACON_EFFECT.id -> spawn(x, y, z, 0.2, 0.9, 1.0)
             *///?}
-            else -> spawn(type, x, y, z, random() * 0.02, random() * 0.02, random() * 0.02)
+            else -> spawn(x, y, z, random() * 0.02, random() * 0.02, random() * 0.02)
         }
     }
 
@@ -194,7 +194,7 @@ object ParticlePreview : ConfigPreview {
             val z = random()
             if (x * x + y * y + z * z > 1) return@repeat
             isMultiplied = true
-            spawn(config.particleType, x * 0.15, 0.9 + y * 0.45, z * 0.15, x, y + 0.2, z)
+            spawn(x * 0.15, 0.9 + y * 0.45, z * 0.15, x, y + 0.2, z)
         }
     }
 
@@ -224,7 +224,7 @@ object ParticlePreview : ConfigPreview {
         return ParticleTypes.CODEC.parse(JsonOps.INSTANCE, json).result().orElse(null)
     }
 
-    private fun spawn(type: ParticleType<*>, x: Double, y: Double, z: Double, vx: Double, vy: Double, vz: Double) {
+    private fun spawn(x: Double, y: Double, z: Double, vx: Double, vy: Double, vz: Double) {
         val player = Minecraft.getInstance().player ?: return
         val options = options ?: return
         Minecraft.getInstance().level?.addParticle(
@@ -384,10 +384,10 @@ object ParticlePreview : ConfigPreview {
     *///?} else {
     /*private var engine: ParticleEngine? = null
 
-    private fun spawn(type: ParticleType<*>, x: Double, y: Double, z: Double, vx: Double, vy: Double, vz: Double) {
+    private fun spawn(x: Double, y: Double, z: Double, vx: Double, vy: Double, vz: Double) {
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player ?: return
-        minecraft.level.addParticle(type, true, player.x + x, player.y + y, player.z + z, vx, vy, vz, 1)
+        minecraft.level.addParticle(shown().particleType, true, player.x + x, player.y + y, player.z + z, vx, vy, vz, 1)
     }
 
     override fun render(width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) {
