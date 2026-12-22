@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 //? if >=1.21.10 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.client.particle.QuadParticleGroup;
 import net.minecraft.client.particle.SingleQuadParticle;
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
@@ -49,24 +49,27 @@ import net.minecraft.client.particle.ParticleEngine;
 *///?}
 
 //? if >=1.21.10 {
-@Mixin(SingleQuadParticle.class)
+@Mixin(QuadParticleGroup.class)
 //?} else {
 /*@Mixin(ParticleEngine.class)
 *///?}
 public class Mixin_TrackRenderState {
     //? if >=1.21.10 {
-    @WrapMethod(method = "extract")
-    private void overflowparticles$inline$updateRenderingEntityState(QuadParticleRenderState state, Camera camera, float partialTick, Operation<Void> original) {
-        Particle instance = (Particle) (Object) this;
+    @WrapWithCondition(
+            method = "extractRenderState",
+            //? if >=26.1 {
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/SingleQuadParticle;extract(Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;Lnet/minecraft/client/Camera;F)V")
+            //?} else {
+            /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/SingleQuadParticle;extract(Lnet/minecraft/client/renderer/state/QuadParticleRenderState;Lnet/minecraft/client/Camera;F)V")
+            *///?}
+    )
+    private boolean overflowparticles$shouldRender(SingleQuadParticle instance, QuadParticleRenderState state, Camera camera, float partialTick) {
         Vec3 cam = camera.position();
         if (overflowparticles$insideShield(instance, cam.x, cam.y, cam.z, partialTick)) {
-            return;
+            return false;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
-        if (config != null && !config.getEnabled() && !config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
-            return;
-        }
-        original.call(state, camera, partialTick);
+        return config == null || config.getEnabled() || config.getParticleType().equals(VanillaParticles.BLOCKS.getId());
     }
     //?} elif >1.8.9 {
     /*@Unique
