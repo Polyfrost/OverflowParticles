@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Raised the minimum Fabric Loader version to 0.19.5
 - Improved compatibility with other mods that change the same particle and entity code
+- Improved the performance of blend modes
 
 ## [1.3.0] - 2026-12-20
 
