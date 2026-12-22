@@ -85,15 +85,19 @@ object ParticleBlend {
 
     private val NAMES = arrayOf("normal", "additive", "multiply", "screen", "invert", "subtract", "darken", "lighten")
 
-    private fun neutral(mode: Int): Float? = when (mode) {
-        MULTIPLY, DARKEN -> 1f
-        SCREEN, INVERT, LIGHTEN -> 0f
-        else -> null
+    private const val NO_NEUTRAL = -1
+
+    // the color that leaves the background unchanged: 0 for black, 1 for white
+    private fun neutral(mode: Int): Int = when (mode) {
+        MULTIPLY, DARKEN -> 1
+        SCREEN, INVERT, LIGHTEN -> 0
+        else -> NO_NEUTRAL
     }
 
     //? if >=1.21.11 {
     private fun RenderPipeline.Builder.fadeByOpacity(mode: Int) = apply {
-        neutral(mode)?.let { withShaderDefine(BlendShader.NEUTRAL, it) }
+        val neutral = neutral(mode)
+        if (neutral != NO_NEUTRAL) withShaderDefine(BlendShader.NEUTRAL, neutral.toFloat())
     }
 
     private fun function(mode: Int): BlendFunction = when (mode) {
@@ -211,7 +215,9 @@ object ParticleBlend {
     @JvmStatic
     fun layer(base: SingleQuadParticle.Layer, mode: Int): SingleQuadParticle.Layer {
         if (mode <= NORMAL || mode >= NAMES.size) return base
-        return layers.computeIfAbsent(base) { Array(NAMES.size) { m -> if (m == NORMAL) base else blendedLayer(base, m).also { modes[it] = m } } }[mode]
+        // runs per particle per frame, and the lambda is a new object on every call
+        val blended = layers[base] ?: layers.computeIfAbsent(base) { Array(NAMES.size) { m -> if (m == NORMAL) base else blendedLayer(base, m).also { modes[it] = m } } }
+        return blended[mode]
     }
 
     fun guiPipeline(mode: Int) = guiPipelines[mode.coerceIn(NORMAL, LIGHTEN)]
@@ -233,9 +239,9 @@ object ParticleBlend {
     private var world: Fade? = null
     private var gui: Fade? = null
 
-    private fun fade(neutral: Float?) {
+    private fun fade(neutral: Int) {
         if (vulkan || GL.getCapabilities().glProgramUniform1i == 0L) return
-        val value = if (neutral == null) 0 else 1 + neutral.toInt()
+        val value = neutral + 1
         world = fade(world, GameRenderer.getParticleShader(), value)
         gui = fade(gui, GameRenderer.getPositionTexShader(), value)
     }
@@ -251,18 +257,18 @@ object ParticleBlend {
     private val white = BufferUtils.createFloatBuffer(4).apply { for (i in 0 until 4) put(i, 1f) }
     private var fogged = false
 
-    private fun fog(neutral: Float?) {
+    private fun fog(neutral: Int) {
         if (fogged) GL11.glPopAttrib()
-        fogged = neutral != null
-        if (neutral == null) return
+        fogged = neutral != NO_NEUTRAL
+        if (!fogged) return
         GL11.glPushAttrib(GL11.GL_FOG_BIT)
-        GL11.glFog(GL11.GL_FOG_COLOR, if (neutral == 1f) white else black)
+        GL11.glFog(GL11.GL_FOG_COLOR, if (neutral == 1) white else black)
     }
 
-    private fun fade(neutral: Float?) {
+    private fun fade(neutral: Int) {
         fog(neutral)
         GlStateManager.activeTexture(GL13.GL_TEXTURE2)
-        if (neutral == null) {
+        if (neutral == NO_NEUTRAL) {
             GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE)
             GlStateManager.disableTexture()
         } else {
@@ -274,7 +280,7 @@ object ParticleBlend {
             combine(GL13.GL_SOURCE0_RGB, GL13.GL_PREVIOUS)
             combine(GL13.GL_OPERAND0_RGB, GL11.GL_SRC_COLOR)
             combine(GL13.GL_SOURCE1_RGB, GL13.GL_CONSTANT)
-            combine(GL13.GL_OPERAND1_RGB, if (neutral == 1f) GL11.GL_ONE_MINUS_SRC_COLOR else GL11.GL_SRC_COLOR)
+            combine(GL13.GL_OPERAND1_RGB, if (neutral == 1) GL11.GL_ONE_MINUS_SRC_COLOR else GL11.GL_SRC_COLOR)
             combine(GL13.GL_SOURCE2_RGB, GL13.GL_PREVIOUS)
             combine(GL13.GL_OPERAND2_RGB, GL11.GL_SRC_ALPHA)
             combine(GL13.GL_COMBINE_ALPHA, GL11.GL_REPLACE)
@@ -312,14 +318,17 @@ object ParticleBlend {
             ^///?}
             return
         }
-        val (src, dst, srcAlpha, dstAlpha) = when (mode) {
-            ADDITIVE -> intArrayOf(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
-            MULTIPLY -> intArrayOf(GL11.GL_ZERO, GL11.GL_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
-            SCREEN -> intArrayOf(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
-            INVERT -> intArrayOf(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
-            SUBTRACT -> intArrayOf(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
-            else -> intArrayOf(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
+        when (mode) {
+            ADDITIVE -> blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
+            MULTIPLY -> blendFunc(GL11.GL_ZERO, GL11.GL_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
+            SCREEN -> blendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
+            INVERT -> blendFunc(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
+            SUBTRACT -> blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
+            else -> blendFunc(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
         }
+    }
+
+    private fun blendFunc(src: Int, dst: Int, srcAlpha: Int, dstAlpha: Int) {
         //? if >1.8.9 {
         RenderSystem.enableBlend()
         RenderSystem.blendFuncSeparate(src, dst, srcAlpha, dstAlpha)

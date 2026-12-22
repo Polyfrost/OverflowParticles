@@ -33,7 +33,7 @@ public class Mixin_BlendParticles {
     private QuadParticleRenderState overflowparticles$blend(QuadParticleRenderState state, @Local SingleQuadParticle particle) {
         ParticleConfig config = PerParticleConfigManager.getConfig(particle);
         if (config == null || config.getBlendMode() == ParticleBlend.NORMAL) return state;
-        if (this.overflowparticles$blending == null) this.overflowparticles$blending = new BlendingRenderState(state);
+        if (this.overflowparticles$blending == null) this.overflowparticles$blending = new BlendingRenderState(state, config);
         this.overflowparticles$blending.setConfig(config);
         return this.overflowparticles$blending;
     }
