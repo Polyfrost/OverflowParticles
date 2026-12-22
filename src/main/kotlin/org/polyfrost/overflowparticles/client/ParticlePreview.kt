@@ -176,7 +176,9 @@ object ParticlePreview : ConfigPreview {
             //? if >1.8.9
             VanillaParticles.NAUTILUS.id,
             -> spawn(type, x, y, z, random(), -Random.nextDouble(), random())
+
             VanillaParticles.NOTE.id -> spawn(type, x, y, z, Random.nextDouble(), 0.0, 0.0)
+
             //? if 1.8.9 {
             /*VanillaParticles.REDSTONE.id -> spawn(type, x, y, z, 0.0, 0.0, 0.0)
             VanillaParticles.MOB_POTION.id, VanillaParticles.BEACON_EFFECT.id -> spawn(type, x, y, z, 0.2, 0.9, 1.0)
