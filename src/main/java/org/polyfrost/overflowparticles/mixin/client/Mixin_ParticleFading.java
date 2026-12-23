@@ -33,8 +33,9 @@ import net.minecraft.client.particle.ParticleEngine;
 *///?}
 public abstract class Mixin_ParticleFading {
     //? if >=1.21.10 {
+    // Polydium turns off its fast particle extraction if it doesn't recognize this name
     @Inject(method = "extract", at = @At("HEAD"))
-    private void overflowparticles$fade(CallbackInfo ci) {
+    private void overflowparticles$overflowparticle$fade(CallbackInfo ci) {
         overflowparticles$applyFade((SingleQuadParticle) (Object) this);
     }
     //?} elif >1.8.9 {
