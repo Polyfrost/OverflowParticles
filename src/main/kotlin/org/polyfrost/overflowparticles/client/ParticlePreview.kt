@@ -337,7 +337,9 @@ object ParticlePreview : ConfigPreview {
         val collector = Collector()
         for (particle in particles) {
             if (particle !is SingleQuadParticle) continue
-            collector.config = PerParticleConfigManager.getConfig(particle)
+            val config = PerParticleConfigManager.getConfig(particle)
+            if (config != null && !config.enabled && !config.isBlocks) continue
+            collector.config = config
             particle.extract(collector, previewCamera, partial)
         }
         return collector.quads
