@@ -14,27 +14,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TrackingEmitter.class)
 public abstract class Mixin_CleanEmitterView extends Particle {
-    //? if >1.8.9 {
-    @Shadow @Final private Entity entity;
-    //?} else
-    //@Shadow private Entity target;
+    @Shadow
+    @Final
+    private Entity entity;
 
+    // never runs, Mixin only copies the members below into the target
+    @SuppressWarnings("NullAway")
     public Mixin_CleanEmitterView() {
         super(null, 0, 0, 0, 0, 0, 0);
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    public void cleanView(CallbackInfo ci) {
-        //? if >1.8.9 {
-        if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && this.entity == overflowparticles$getPlayer()) {
-        //?} else
-        //if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && this.target == overflowparticles$getPlayer()) {
+    private void overflowparticles$cleanView(CallbackInfo ci) {
+        Entity player = Minecraft.getInstance().player;
+        if (OverflowParticlesConfig.getModEnabled() && OverflowParticlesConfig.isCleanView() && player != null && this.entity.equals(player)) {
             this.remove();
             ci.cancel();
         }
-    }
-
-    private static Entity overflowparticles$getPlayer() {
-        return Minecraft.getInstance().player;
     }
 }

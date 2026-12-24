@@ -5,6 +5,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleType;
 //?} else
 //import net.minecraft.entity.particle.ParticleType;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.utils.ParticleIdentifier;
@@ -13,14 +14,17 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Particle.class)
 public class Mixin_ParticleIdentifier implements ParticleIdentifier {
-    @Unique private ParticleConfig overflowparticles$config;
-    @Unique private boolean overflowparticles$configResolved;
+    @Unique
+    private @Nullable ParticleConfig overflowparticles$config;
+    @Unique
+    private boolean overflowparticles$configResolved;
 
     //? if >1.8.9 {
-    @Unique private ParticleType<?> overflowparticles$id;
+    @Unique
+    private @Nullable ParticleType<?> overflowparticles$id;
 
     @Override
-    public ParticleType<?> overflowparticles$getId() {
+    public @Nullable ParticleType<?> overflowparticles$getId() {
         return overflowparticles$id;
     }
 
@@ -30,10 +34,10 @@ public class Mixin_ParticleIdentifier implements ParticleIdentifier {
         this.overflowparticles$configResolved = false;
     }
     //?} else {
-    /*@Unique private ParticleType overflowparticles$id;
+    /*@Unique private @Nullable ParticleType overflowparticles$id;
 
     @Override
-    public ParticleType overflowparticles$getId() {
+    public @Nullable ParticleType overflowparticles$getId() {
         return overflowparticles$id;
     }
 
@@ -45,7 +49,7 @@ public class Mixin_ParticleIdentifier implements ParticleIdentifier {
     *///?}
 
     @Override
-    public ParticleConfig overflowparticles$getConfig() {
+    public @Nullable ParticleConfig overflowparticles$getConfig() {
         if (!overflowparticles$configResolved) {
             overflowparticles$config = PerParticleConfigManager.getConfigByType(overflowparticles$id);
             overflowparticles$configResolved = overflowparticles$config != null || !PerParticleConfigManager.getConfigs().isEmpty();

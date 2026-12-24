@@ -1,16 +1,13 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-//? if >1.8.9
+//? if >1.8.9 {
 import net.minecraft.world.entity.EntityType;
+//?} else
+//import net.minecraft.block.material.Material;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-//? if >1.8.9 {
 import net.minecraft.world.level.Level;
-//?} else {
-/*import net.minecraft.block.material.Material;
-import net.minecraft.world.World;
-*///?}
 import org.polyfrost.overflowparticles.client.config.BlockParticleEntry;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
@@ -30,18 +27,13 @@ public abstract class Mixin_FallStateParticles extends Entity {
             method = "checkFallDamage",
             at = @At(
                     value = "INVOKE",
-                    //? if fabric {
                     target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z"
-                    //?} else {
-                    /*target = "Lnet/minecraft/world/level/block/state/BlockState;isAir(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z",
-                    remap = false
-                    *///?}
             )
     )
-    private boolean fall(boolean original) {
-        Level world = overflowparticles$getWorld();
-        if (!OverflowParticlesConfig.getModEnabled() || (world != null && !overflowparticles$isClient(world))) {
-           return original;
+    private boolean overflowparticles$fall(boolean original) {
+        Level world = this.level();
+        if (!OverflowParticlesConfig.getModEnabled() || (world != null && !world.isClientSide())) {
+            return original;
         }
 
         ParticleConfig config = PerParticleConfigManager.getConfigByType(VanillaParticles.BLOCKS);
@@ -60,16 +52,8 @@ public abstract class Mixin_FallStateParticles extends Entity {
 
         return original;
     }
-
-    private Level overflowparticles$getWorld() {
-        return this.level();
-    }
-
-    private static boolean overflowparticles$isClient(Level world) {
-        return world.isClientSide();
-    }
     //?} else {
-    /*public Mixin_FallStateParticles(World world) {
+    /*public Mixin_FallStateParticles(Level world) {
         super(world);
     }
 
@@ -77,10 +61,10 @@ public abstract class Mixin_FallStateParticles extends Entity {
             method = "checkFallDamage",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/block/Block;getMaterial()Lnet/minecraft/block/material/Material;"
+                    target = "Lnet/minecraft/world/level/block/Block;getMaterial()Lnet/minecraft/block/material/Material;"
             )
     )
-    private Material fall(Material original) {
+    private Material overflowparticles$fall(Material original) {
         if (!OverflowParticlesConfig.getModEnabled() || (this.world != null && !this.world.isClient)) {
             return original;
         }

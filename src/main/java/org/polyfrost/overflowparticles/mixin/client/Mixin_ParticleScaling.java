@@ -29,7 +29,7 @@ public class Mixin_ParticleScaling {
             //? if >1.8.9 {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/SingleQuadParticle;getQuadSize(F)F")
             //?} else
-            //at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/particle/Particle;size:F")
+            //at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/Particle;size:F")
     )
     private float overflowparticles$overrideScale(float original) {
         ParticleConfig config = PerParticleConfigManager.getConfig((Particle) (Object) this);

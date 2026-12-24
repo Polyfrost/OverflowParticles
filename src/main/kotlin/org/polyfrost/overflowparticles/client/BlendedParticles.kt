@@ -26,8 +26,8 @@ object BlendedParticles {
 
     private val buffer by lazy { StagedVertexBuffer({ "OverflowParticles blended" }, RenderType.SMALL_BUFFER_SIZE) }
     private val waiting = LinkedHashMap<SingleQuadParticle.Layer, Waiting>()
-    private lateinit var transforms: GpuBufferSlice
-    private lateinit var lightmap: GpuTextureView
+    private var transforms: GpuBufferSlice? = null
+    private var lightmap: GpuTextureView? = null
 
     @JvmStatic
     fun add(context: FeatureFrameContext, particles: QuadParticleRenderState, layer: SingleQuadParticle.Layer, mode: Int) {
@@ -73,6 +73,8 @@ object BlendedParticles {
 
     private fun draw(pass: RenderPass, behind: Boolean) {
         if (waiting.isEmpty()) return
+        val transforms = transforms ?: return
+        val lightmap = lightmap ?: return
         RenderSystem.bindDefaultUniforms(pass)
         pass.setUniform("DynamicTransforms", transforms)
         pass.setUniform("Sampler2", lightmap, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))

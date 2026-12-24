@@ -20,7 +20,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 //?} else {
 /^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.client.render.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.world.entity.Entity;
 ^///?}
 import net.minecraft.client.particle.ParticleEngine;
@@ -33,10 +33,10 @@ import net.minecraft.client.particle.ParticleEngine;
 *///?}
 public abstract class Mixin_ParticleFading {
     //? if >=1.21.10 {
+    // Polydium turns off its fast particle extraction if it doesn't recognize this name
     @Inject(method = "extract", at = @At("HEAD"))
-    private void overflowparticle$fade(CallbackInfo ci) {
-        Particle instance = (Particle) (Object) this;
-        overflowparticles$applyFade(instance);
+    private void overflowparticles$overflowparticle$fade(CallbackInfo ci) {
+        overflowparticles$applyFade((SingleQuadParticle) (Object) this);
     }
     //?} elif >1.8.9 {
     /*@WrapOperation(
@@ -46,7 +46,7 @@ public abstract class Mixin_ParticleFading {
                     target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"
             )
     )
-    private void overflowparticle$fade(
+    private void overflowparticles$fade(
             Particle instance,
             VertexConsumer vertexConsumer,
             Camera camera,
@@ -58,13 +58,13 @@ public abstract class Mixin_ParticleFading {
     }
     *///?} else {
     /*@WrapWithCondition(
-            method = {"render(Lnet/minecraft/entity/Entity;F)V", "renderLit(Lnet/minecraft/entity/Entity;F)V"},
+            method = {"render(Lnet/minecraft/world/entity/Entity;F)V", "renderLit(Lnet/minecraft/world/entity/Entity;F)V"},
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/entity/particle/Particle;render(Lnet/minecraft/client/render/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V"
+                    target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/world/entity/Entity;FFFFFF)V"
             )
     )
-    private boolean overflowparticle$fade(
+    private boolean overflowparticles$fade(
             Particle instance,
             BufferBuilder bufferBuilder,
             Entity camera,
@@ -81,7 +81,10 @@ public abstract class Mixin_ParticleFading {
     *///?}
 
     @Unique
-    private static void overflowparticles$applyFade(Particle instance) {
+    //? if >=1.21.10 {
+    private static void overflowparticles$applyFade(SingleQuadParticle instance) {
+    //?} else
+    //private static void overflowparticles$applyFade(Particle instance) {
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
         if (config == null || config.isFireworkTriggered()) {
             return;
@@ -106,17 +109,17 @@ public abstract class Mixin_ParticleFading {
             //? if >1.8.9 {
             int lifetime = instance.getLifetime();
             //?} else
-            //int lifetime = ((Mixin_AccessParticleData) instance).getLifetime();
-            int age = ((Mixin_AccessParticleData) instance).getAge();
+            //int lifetime = instance.lifetime;
+            int age = instance.age;
             if (lifetime > 0 && age >= 0) {
                 float particleAge = (float) age / (float) lifetime;
 
                 if (particleAge > fadeStart) {
-                    float currentAlpha = ((Mixin_AccessBillboardParticleData) instance).getAlpha();
+                    float currentAlpha = instance.alpha;
 
                     float newAlpha = overflowparticles$getNewAlpha(fadeStart, particleAge, currentAlpha);
                     if (!Float.isNaN(newAlpha) && newAlpha >= 0.0f && newAlpha != currentAlpha) {
-                        ((Mixin_AccessBillboardParticleData) instance).overflowparticles$setAlpha(newAlpha);
+                        instance.alpha = newAlpha;
                     }
                 }
             }

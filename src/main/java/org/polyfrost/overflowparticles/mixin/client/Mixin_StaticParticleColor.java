@@ -1,11 +1,9 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-//? if >1.8.9 {
+//? if >1.8.9
 import net.minecraft.client.particle.SingleQuadParticle;
-//?} else
-//import net.minecraft.client.particle.Particle;
-//? if >1.8.9 && <1.21.10
+//? if <1.21.10
 //import net.minecraft.client.particle.Particle;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 //? if <1.21.10 {
@@ -25,7 +23,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public class Mixin_StaticParticleColor {
     // Full bright packed lightmap. shortcut: the light is still looked up when static color is on (the wrapper that
     // skipped it boxed every call); the option is off by default, so make the lookup skippable if it becomes common.
-    @Unique private static final int STATIC_PARTICLE_COLOR = 15728880;
+    @Unique
+    private static final int STATIC_PARTICLE_COLOR = 15728880;
 
     @ModifyExpressionValue(
             //? if >=26.1 {
@@ -44,7 +43,7 @@ public class Mixin_StaticParticleColor {
                     //?} elif >1.8.9 {
                     /*target = "Lnet/minecraft/client/particle/SingleQuadParticle;getLightColor(F)I"
                     *///?} else {
-                    /*target = "Lnet/minecraft/client/entity/particle/Particle;getLightLevel(F)I"
+                    /*target = "Lnet/minecraft/client/particle/Particle;getLightLevel(F)I"
                     *///?}
             )
     )

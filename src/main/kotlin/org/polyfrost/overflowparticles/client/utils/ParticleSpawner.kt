@@ -5,11 +5,9 @@ package org.polyfrost.overflowparticles.client.utils
 //? if >1.8.9 {
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleTypes
+//?} else
+//import net.minecraft.entity.particle.ParticleType
 import net.minecraft.world.level.Level
-//?} else {
-/*import net.minecraft.entity.particle.ParticleType
-import net.minecraft.world.World
-*///?}
 import org.polyfrost.overflowparticles.client.config.ParticleConfig
 import kotlin.math.ceil
 
@@ -45,6 +43,7 @@ private fun spreadOf(options: ParticleOptions): Double {
     return when (options.type) {
         ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
         ParticleTypes.SONIC_BOOM, ParticleTypes.GUST -> LARGE_SPREAD
+
         else -> PARTICLE_SPREAD
     }
 }
@@ -79,7 +78,7 @@ fun spawn(
 fun spawn(
     type: ParticleType,
     config: ParticleConfig,
-    level: World,
+    level: Level,
     ignoreRange: Boolean,
     x: Double, y: Double, z: Double,
     xOffset: Double, yOffset: Double, zOffset: Double,

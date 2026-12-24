@@ -3,10 +3,8 @@ package org.polyfrost.overflowparticles.mixin.client;
 //? if >1.8.9
 import net.minecraft.client.Camera;
 import net.minecraft.client.particle.Particle;
-//? if >1.8.9 {
-import net.minecraft.util.Mth;
+//? if >1.8.9
 import net.minecraft.world.phys.Vec3;
-//?}
 import org.polyfrost.overflowparticles.client.OverflowParticlesClient;
 import org.polyfrost.overflowparticles.client.ParticlePreview;
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
@@ -17,13 +15,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 //? if >=1.21.10 {
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.client.particle.QuadParticleGroup;
 import net.minecraft.client.particle.SingleQuadParticle;
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 //?} else
 //import net.minecraft.client.renderer.state.QuadParticleRenderState;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -39,9 +37,10 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import org.jspecify.annotations.Nullable;
 //?} else {
 /^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.client.render.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.world.entity.Entity;
@@ -50,28 +49,31 @@ import net.minecraft.client.particle.ParticleEngine;
 *///?}
 
 //? if >=1.21.10 {
-@Mixin(SingleQuadParticle.class)
+@Mixin(QuadParticleGroup.class)
 //?} else {
 /*@Mixin(ParticleEngine.class)
 *///?}
 public class Mixin_TrackRenderState {
     //? if >=1.21.10 {
-    @Inject(method = "extract", at = @At("HEAD"), cancellable = true)
-    private void overflowparticles$updateRenderingEntityState(QuadParticleRenderState state, Camera camera, float partialTick, CallbackInfo ci) {
-        Particle instance = (Particle) (Object) this;
+    @WrapWithCondition(
+            method = "extractRenderState",
+            //? if >=26.1 {
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/SingleQuadParticle;extract(Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;Lnet/minecraft/client/Camera;F)V")
+            //?} else {
+            /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/SingleQuadParticle;extract(Lnet/minecraft/client/renderer/state/QuadParticleRenderState;Lnet/minecraft/client/Camera;F)V")
+            *///?}
+    )
+    private boolean overflowparticles$shouldRender(SingleQuadParticle instance, QuadParticleRenderState state, Camera camera, float partialTick) {
         Vec3 cam = camera.position();
         if (overflowparticles$insideShield(instance, cam.x, cam.y, cam.z, partialTick)) {
-            ci.cancel();
-            return;
+            return false;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
-        if (config != null && !config.getEnabled() && config.getParticleType() != VanillaParticles.BLOCKS.getId()) {
-            ci.cancel();
-        }
+        return config == null || config.getEnabled() || config.getParticleType().equals(VanillaParticles.BLOCKS.getId());
     }
     //?} elif >1.8.9 {
     /*@Unique
-    private static BufferBuilder overflowparticles$builder;
+    private static @Nullable BufferBuilder overflowparticles$builder;
 
     @WrapOperation(
             method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
@@ -93,11 +95,11 @@ public class Mixin_TrackRenderState {
             return;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
-        if (config != null && !config.getEnabled() && config.getParticleType() != VanillaParticles.BLOCKS.getId()) {
+        if (config != null && !config.getEnabled() && !config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
             return;
         }
 
-        if (config == null || config.getParticleType() == VanillaParticles.BLOCKS.getId()) {
+        if (config == null || config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
             original.call(instance, overflowparticles$blend(vertexConsumer, ParticleBlend.NORMAL), camera, tickDelta);
             return;
         }
@@ -145,10 +147,10 @@ public class Mixin_TrackRenderState {
     }
     *///?} else {
     /*@WrapWithCondition(
-            method = {"render(Lnet/minecraft/entity/Entity;F)V", "renderLit(Lnet/minecraft/entity/Entity;F)V"},
+            method = {"render(Lnet/minecraft/world/entity/Entity;F)V", "renderLit(Lnet/minecraft/world/entity/Entity;F)V"},
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/entity/particle/Particle;render(Lnet/minecraft/client/render/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V"
+                    target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/world/entity/Entity;FFFFFF)V"
             )
     )
     private boolean overflowparticles$updateRenderingEntityState(
@@ -163,9 +165,9 @@ public class Mixin_TrackRenderState {
             float sideways
     ) {
         OverflowParticlesClient.setRendering(false);
-        double camX = overflowparticles$lerp(tickDelta, camera.lastX, camera.x);
-        double camY = overflowparticles$lerp(tickDelta, camera.lastY, camera.y) + camera.getEyeHeight();
-        double camZ = overflowparticles$lerp(tickDelta, camera.lastZ, camera.z);
+        double camX = overflowparticles$lerp(tickDelta, camera.xo, camera.x);
+        double camY = overflowparticles$lerp(tickDelta, camera.yo, camera.y) + camera.getEyeHeight();
+        double camZ = overflowparticles$lerp(tickDelta, camera.zo, camera.z);
         if (overflowparticles$insideShield(instance, camX, camY, camZ, tickDelta)) {
             return false;
         }
@@ -201,17 +203,17 @@ public class Mixin_TrackRenderState {
         ParticleBlend.switchTo(mode);
     }
 
-    @Inject(method = "renderLit(Lnet/minecraft/entity/Entity;F)V", at = @At("HEAD"))
+    @Inject(method = "renderLit(Lnet/minecraft/world/entity/Entity;F)V", at = @At("HEAD"))
     private void overflowparticles$startLit(CallbackInfo ci) {
         overflowparticles$lit = true;
     }
 
-    @Inject(method = "render(Lnet/minecraft/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/vertex/Tesselator;end()V", shift = At.Shift.AFTER))
+    @Inject(method = "render(Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/vertex/Tesselator;end()V", shift = At.Shift.AFTER))
     private void overflowparticles$resetBlend(CallbackInfo ci) {
         ParticleBlend.reset();
     }
 
-    @Inject(method = {"render(Lnet/minecraft/entity/Entity;F)V", "renderLit(Lnet/minecraft/entity/Entity;F)V"}, at = @At("RETURN"))
+    @Inject(method = {"render(Lnet/minecraft/world/entity/Entity;F)V", "renderLit(Lnet/minecraft/world/entity/Entity;F)V"}, at = @At("RETURN"))
     private void overflowparticles$stopRendering(CallbackInfo ci) {
         OverflowParticlesClient.setRendering(false);
         overflowparticles$lit = false;
@@ -225,24 +227,15 @@ public class Mixin_TrackRenderState {
             return false;
         }
 
-        //? if >1.8.9 {
-        Mixin_AccessParticleData data = (Mixin_AccessParticleData) instance;
-        double dx = Mth.lerp(partialTick, data.overflowparticles$getXo(), data.overflowparticles$getX()) - camX;
-        double dy = Mth.lerp(partialTick, data.overflowparticles$getYo(), data.overflowparticles$getY()) - camY;
-        double dz = Mth.lerp(partialTick, data.overflowparticles$getZo(), data.overflowparticles$getZ()) - camZ;
-        //?} else {
-        /*double dx = overflowparticles$lerp(partialTick, instance.lastX, instance.x) - camX;
-        double dy = overflowparticles$lerp(partialTick, instance.lastY, instance.y) - camY;
-        double dz = overflowparticles$lerp(partialTick, instance.lastZ, instance.z) - camZ;
-        *///?}
+        double dx = overflowparticles$lerp(partialTick, instance.xo, instance.x) - camX;
+        double dy = overflowparticles$lerp(partialTick, instance.yo, instance.y) - camY;
+        double dz = overflowparticles$lerp(partialTick, instance.zo, instance.z) - camZ;
         double size = OverflowParticlesConfig.getShieldSize();
         return dx * dx + dy * dy + dz * dz < size * size;
     }
 
-    //? if <=1.8.9 {
-    /*@Unique
+    @Unique
     private static double overflowparticles$lerp(float delta, double start, double end) {
         return start + (end - start) * delta;
     }
-    *///?}
 }

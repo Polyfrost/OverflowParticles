@@ -7,11 +7,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+//?} else
+//import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.world.level.Level;
-//?} else {
-/*import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.world.World;
-*///?}
 import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,11 +19,11 @@ import org.spongepowered.asm.mixin.injection.At;
 public class Mixin_CleanView {
     //? if >1.8.9 {
     @WrapWithCondition(
-        method = "tickEffects",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"
-        )
+            method = "tickEffects",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"
+            )
     )
     private boolean overflowparticles$cleanView(
             Level level,
@@ -33,49 +31,51 @@ public class Mixin_CleanView {
             double x, double y, double z,
             double xSpeed, double ySpeed, double zSpeed
     ) {
-        return !shouldBlock(particle);
+        return !overflowparticles$shouldBlock(particle);
     }
 
     @Unique
-    private boolean shouldBlock(ParticleOptions particle) {
+    private boolean overflowparticles$shouldBlock(ParticleOptions particle) {
         if (!OverflowParticlesConfig.getModEnabled() || !OverflowParticlesConfig.isCleanView() || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             return false;
         }
 
         LivingEntity self = (LivingEntity) (Object) this;
-        if (self != Minecraft.getInstance().player) {
+        LivingEntity player = Minecraft.getInstance().player;
+        if (player == null || !self.equals(player)) {
             return false;
         }
 
-        return particle.getType() == ParticleTypes.ENTITY_EFFECT
-            || particle instanceof ColorParticleOption;
+        return particle.getType().equals(ParticleTypes.ENTITY_EFFECT)
+                || particle instanceof ColorParticleOption;
     }
     //?} else {
     /*@WrapWithCondition(
         method = "tickStatusEffects",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/World;addParticle(Lnet/minecraft/entity/particle/ParticleType;DDDDDD[I)V"
+            target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/entity/particle/ParticleType;DDDDDD[I)V"
         )
     )
     private boolean overflowparticles$cleanView(
-            World level,
+            Level level,
             ParticleType particle,
             double x, double y, double z,
             double xSpeed, double ySpeed, double zSpeed,
             int[] parameters
     ) {
-        return !shouldBlock(particle);
+        return !overflowparticles$shouldBlock(particle);
     }
 
     @Unique
-    private boolean shouldBlock(ParticleType particle) {
+    private boolean overflowparticles$shouldBlock(ParticleType particle) {
         if (!OverflowParticlesConfig.getModEnabled() || !OverflowParticlesConfig.isCleanView() || Minecraft.getInstance().options.perspective != 0) {
             return false;
         }
 
         LivingEntity self = (LivingEntity) (Object) this;
-        if (self != Minecraft.getInstance().player) {
+        LivingEntity player = Minecraft.getInstance().player;
+        if (player == null || !self.equals(player)) {
             return false;
         }
 

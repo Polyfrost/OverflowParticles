@@ -22,7 +22,7 @@ public class Mixin_CancelBreakingParticles {
             //?} elif >1.8.9 {
             /*method = "destroy",
             *///?} else {
-            /*method = "addBlockMiningParticles(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/BlockState;)V",
+            /*method = "addBlockMiningParticles(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V",
             *///?}
             at = @At("HEAD"),
             cancellable = true

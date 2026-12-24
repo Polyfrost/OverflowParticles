@@ -11,9 +11,7 @@ import org.polyfrost.overflowparticles.client.utils.FULL_BRIGHT
 import org.polyfrost.overflowparticles.client.utils.ParticleBlend
 import org.polyfrost.overflowparticles.client.utils.invertTint
 
-class BlendingRenderState(private val target: QuadParticleRenderState) : QuadParticleRenderState() {
-    lateinit var config: ParticleConfig
-
+class BlendingRenderState(private val target: QuadParticleRenderState, var config: ParticleConfig) : QuadParticleRenderState() {
     override fun add(
         layer: SingleQuadParticle.Layer, x: Float, y: Float, z: Float, xRot: Float, yRot: Float, zRot: Float, wRot: Float,
         scale: Float, u0: Float, u1: Float, v0: Float, v1: Float, color: Int, light: Int

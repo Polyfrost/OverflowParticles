@@ -1,5 +1,7 @@
 package org.polyfrost.overflowparticles.utils
 
 //? if =1.8.9 {
-/*typealias ParticleType<T> = net.minecraft.entity.particle.ParticleType
+/*import net.minecraft.entity.particle.ParticleType as LegacyParticleType
+
+typealias ParticleType<T> = LegacyParticleType
 *///?}

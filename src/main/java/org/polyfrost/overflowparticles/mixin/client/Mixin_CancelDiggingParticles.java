@@ -25,7 +25,7 @@ public class Mixin_CancelDiggingParticles {
             *///?} elif >1.8.9 {
             /*method = "crack",
             *///?} else {
-            /*method = "addBlockMiningParticles(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)V",
+            /*method = "addBlockMiningParticles(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)V",
             *///?}
             at = @At("HEAD"),
             cancellable = true
