@@ -61,14 +61,15 @@ public class Mixin_ParticleIdentifier implements ParticleIdentifier {
         return overflowparticles$config;
     }
 
-    // shortcut: an alpha the game lowers step by step, like campfire smoke's, still fades again each tick,
-    // restore it before the particle ticks if that is too fast
     @Override
     public float overflowparticles$fade(float alpha, float opacity) {
-        if (alpha != overflowparticles$fadedAlpha) {
-            overflowparticles$gameAlpha = alpha;
-        }
+        overflowparticles$gameAlpha = overflowparticles$unfade(alpha);
         overflowparticles$fadedAlpha = overflowparticles$gameAlpha * opacity;
         return overflowparticles$fadedAlpha;
+    }
+
+    @Override
+    public float overflowparticles$unfade(float alpha) {
+        return alpha == overflowparticles$fadedAlpha ? overflowparticles$gameAlpha : alpha;
     }
 }
