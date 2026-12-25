@@ -40,7 +40,7 @@ object OverflowParticlesEventHandler {
     private val damagedEntities: MutableSet<Entity> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     fun initialize() {
-        eventHandler { _: WorldEvent.Unload -> ParticlePreview.clear() }.register()
+        eventHandler { _: WorldEvent.Unload -> ParticlePreview.clear() }
 
         eventHandler { event: PacketEvent.Receive ->
             if (!OverflowParticlesConfig.modEnabled || OverflowParticlesConfig.invulnerabilityCheck == OverflowParticlesConfig.INVULNERABILITY_OFF) {
@@ -66,7 +66,7 @@ object OverflowParticlesEventHandler {
                 lastAttacker = null
                 targetId = -1
             }
-        }.register()
+        }
 
         eventHandler { event: AttackEntityEvent ->
             //? if >1.8.9 {
@@ -94,7 +94,7 @@ object OverflowParticlesEventHandler {
                 lastAttacker = event.player
                 targetId = event.target.id
             }
-        }.register()
+        }
     }
 
     private fun doCritical(attacker: Player, target: Entity) {
