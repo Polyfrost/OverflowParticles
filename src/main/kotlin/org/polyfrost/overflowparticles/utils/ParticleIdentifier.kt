@@ -15,4 +15,10 @@ interface ParticleIdentifier {
     fun `overflowparticles$setId`(id: ParticleType<*>): Unit = throw UnsupportedOperationException("Implemented by Mixin_ParticleIdentifier")
 
     fun `overflowparticles$getConfig`(): ParticleConfig? = throw UnsupportedOperationException("Implemented by Mixin_ParticleIdentifier")
+
+    /**
+     * Returns the particle's [alpha] times [opacity]. When [alpha] is still the result of the last call, it starts from
+     * the alpha the game had set before that, so that drawing more frames doesn't fade the particle faster.
+     */
+    fun `overflowparticles$fade`(alpha: Float, opacity: Float): Float = throw UnsupportedOperationException("Implemented by Mixin_ParticleIdentifier")
 }

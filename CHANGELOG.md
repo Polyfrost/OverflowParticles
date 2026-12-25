@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Particle Shield not hiding shriek and vibration particles
 - Fixed Always Show Critical and Always Show Sharpness showing twice as many particles as they should
 - Fixed Always Show Critical and Always Show Sharpness ignoring OverflowAnimations' fake attacks for players who had an old setting turned on
+- Fixed particles with Fade turned on fading faster at higher frame rates
 
 ## [1.3.0] - 2026-12-20
 
