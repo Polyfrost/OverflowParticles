@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the game getting stuck on the loading screen and turning off resource packs with VulkanMod on 1.21.1
 - Fixed Particle Shield not hiding shriek and vibration particles
+- Fixed Particle Shield not hiding most particles with AsyncParticles' GPU acceleration
 
 ## [1.3.0] - 2026-12-20
 
