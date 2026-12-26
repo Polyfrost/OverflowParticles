@@ -6,9 +6,7 @@ import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig
 object ParticleShield {
     @JvmStatic
     fun hides(particle: Particle, camX: Double, camY: Double, camZ: Double, partialTick: Float): Boolean {
-        if (ParticlePreview.active || !OverflowParticlesConfig.modEnabled || !OverflowParticlesConfig.particleShield) {
-            return false
-        }
+        if (!OverflowParticlesConfig.modEnabled || !OverflowParticlesConfig.particleShield) return false
 
         val dx = lerp(partialTick, particle.xo, particle.x) - camX
         val dy = lerp(partialTick, particle.yo, particle.y) - camY

@@ -6,6 +6,7 @@ import net.minecraft.client.particle.Particle;
 //? if >1.8.9
 import net.minecraft.world.phys.Vec3;
 import org.polyfrost.overflowparticles.client.OverflowParticlesClient;
+import org.polyfrost.overflowparticles.client.ParticlePreview;
 import org.polyfrost.overflowparticles.client.ParticleShield;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
@@ -65,7 +66,7 @@ public class Mixin_TrackRenderState {
     )
     private boolean overflowparticles$shouldRender(SingleQuadParticle instance, QuadParticleRenderState state, Camera camera, float partialTick) {
         Vec3 cam = camera.position();
-        if (ParticleShield.hides(instance, cam.x, cam.y, cam.z, partialTick)) {
+        if (!ParticlePreview.active && ParticleShield.hides(instance, cam.x, cam.y, cam.z, partialTick)) {
             return false;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
@@ -91,7 +92,7 @@ public class Mixin_TrackRenderState {
     ) {
         OverflowParticlesClient.setRenderingEntity(instance);
         Vec3 cam = camera.getPosition();
-        if (ParticleShield.hides(instance, cam.x, cam.y, cam.z, tickDelta)) {
+        if (!ParticlePreview.active && ParticleShield.hides(instance, cam.x, cam.y, cam.z, tickDelta)) {
             return;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
@@ -168,7 +169,7 @@ public class Mixin_TrackRenderState {
         double camX = ParticleShield.lerp(tickDelta, camera.xo, camera.x);
         double camY = ParticleShield.lerp(tickDelta, camera.yo, camera.y) + camera.getEyeHeight();
         double camZ = ParticleShield.lerp(tickDelta, camera.zo, camera.z);
-        if (ParticleShield.hides(instance, camX, camY, camZ, tickDelta)) {
+        if (!ParticlePreview.active && ParticleShield.hides(instance, camX, camY, camZ, tickDelta)) {
             return false;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
