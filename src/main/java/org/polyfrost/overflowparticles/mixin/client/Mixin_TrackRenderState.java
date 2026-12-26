@@ -6,13 +6,13 @@ import net.minecraft.client.particle.Particle;
 //? if >1.8.9
 import net.minecraft.world.phys.Vec3;
 import org.polyfrost.overflowparticles.client.OverflowParticlesClient;
-import org.polyfrost.overflowparticles.client.ParticlePreview;
-import org.polyfrost.overflowparticles.client.config.OverflowParticlesConfig;
+import org.polyfrost.overflowparticles.client.ParticleShield;
 import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
+//? if <1.21.10
+//import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 //? if >=1.21.10 {
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -65,7 +65,7 @@ public class Mixin_TrackRenderState {
     )
     private boolean overflowparticles$shouldRender(SingleQuadParticle instance, QuadParticleRenderState state, Camera camera, float partialTick) {
         Vec3 cam = camera.position();
-        if (overflowparticles$insideShield(instance, cam.x, cam.y, cam.z, partialTick)) {
+        if (ParticleShield.hides(instance, cam.x, cam.y, cam.z, partialTick)) {
             return false;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
@@ -91,7 +91,7 @@ public class Mixin_TrackRenderState {
     ) {
         OverflowParticlesClient.setRenderingEntity(instance);
         Vec3 cam = camera.getPosition();
-        if (overflowparticles$insideShield(instance, cam.x, cam.y, cam.z, tickDelta)) {
+        if (ParticleShield.hides(instance, cam.x, cam.y, cam.z, tickDelta)) {
             return;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
@@ -165,10 +165,10 @@ public class Mixin_TrackRenderState {
             float sideways
     ) {
         OverflowParticlesClient.setRendering(false);
-        double camX = overflowparticles$lerp(tickDelta, camera.xo, camera.x);
-        double camY = overflowparticles$lerp(tickDelta, camera.yo, camera.y) + camera.getEyeHeight();
-        double camZ = overflowparticles$lerp(tickDelta, camera.zo, camera.z);
-        if (overflowparticles$insideShield(instance, camX, camY, camZ, tickDelta)) {
+        double camX = ParticleShield.lerp(tickDelta, camera.xo, camera.x);
+        double camY = ParticleShield.lerp(tickDelta, camera.yo, camera.y) + camera.getEyeHeight();
+        double camZ = ParticleShield.lerp(tickDelta, camera.zo, camera.z);
+        if (ParticleShield.hides(instance, camX, camY, camZ, tickDelta)) {
             return false;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
@@ -220,22 +220,4 @@ public class Mixin_TrackRenderState {
         ParticleBlend.reset();
     }
     *///?}
-
-    @Unique
-    private static boolean overflowparticles$insideShield(Particle instance, double camX, double camY, double camZ, float partialTick) {
-        if (ParticlePreview.active || !OverflowParticlesConfig.getModEnabled() || !OverflowParticlesConfig.getParticleShield()) {
-            return false;
-        }
-
-        double dx = overflowparticles$lerp(partialTick, instance.xo, instance.x) - camX;
-        double dy = overflowparticles$lerp(partialTick, instance.yo, instance.y) - camY;
-        double dz = overflowparticles$lerp(partialTick, instance.zo, instance.z) - camZ;
-        double size = OverflowParticlesConfig.getShieldSize();
-        return dx * dx + dy * dy + dz * dz < size * size;
-    }
-
-    @Unique
-    private static double overflowparticles$lerp(float delta, double start, double end) {
-        return start + (end - start) * delta;
-    }
 }
