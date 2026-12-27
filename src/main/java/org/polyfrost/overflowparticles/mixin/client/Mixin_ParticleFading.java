@@ -117,7 +117,7 @@ public abstract class Mixin_ParticleFading {
                 if (particleAge > fadeStart) {
                     float currentAlpha = instance.alpha;
 
-                    float newAlpha = overflowparticles$getNewAlpha(fadeStart, particleAge, currentAlpha);
+                    float newAlpha = instance.overflowparticles$fade(currentAlpha, overflowparticles$getOpacity(fadeStart, particleAge));
                     if (!Float.isNaN(newAlpha) && newAlpha >= 0.0f && newAlpha != currentAlpha) {
                         instance.alpha = newAlpha;
                     }
@@ -127,7 +127,7 @@ public abstract class Mixin_ParticleFading {
     }
 
     @Unique
-    private static float overflowparticles$getNewAlpha(float fadeStart, float particleAge, float currentAlpha) {
+    private static float overflowparticles$getOpacity(float fadeStart, float particleAge) {
         float denom = 1.0f - fadeStart;
         if (denom < 1e-6f) {
             denom = 1e-6f;
@@ -137,6 +137,6 @@ public abstract class Mixin_ParticleFading {
         if (t < 0.0f) t = 0.0f;
         if (t > 1.0f) t = 1.0f;
 
-        return currentAlpha * (1.0f - t);
+        return 1.0f - t;
     }
 }

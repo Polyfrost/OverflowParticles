@@ -25,7 +25,7 @@ import net.minecraft.core.particles.ParticleTypes
 object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overflowparticles/overflowparticles.svg", "OverflowParticles", Category.COMBAT) {
     private val LOGGER = LogManager.getLogger("OverflowParticles / Config")
 
-    private const val CONFIG_VERSION = 3
+    private const val CONFIG_VERSION = 4
 
     const val INVULNERABILITY_OFF = 0
     const val INVULNERABILITY_DAMAGEABLE = 1
@@ -95,6 +95,7 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
     )
     var invulnerabilityCheck = INVULNERABILITY_OFF
 
+    // the switch invulnerabilityCheck replaced. OverflowAnimations still reads it, and posts no attacks while it's on
     @Include
     var checkInvulnerable = false
 
@@ -157,7 +158,7 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
         return merged
     }
 
-    private fun migrate() {
+    internal fun migrate() {
         if (tree == null || configVersion >= CONFIG_VERSION) return
 
         if (configVersion < 1) {
@@ -171,6 +172,8 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
         if (configVersion < 3 && checkInvulnerable) {
             invulnerabilityCheck = INVULNERABILITY_DAMAGED
         }
+
+        checkInvulnerable = false
 
         configVersion = CONFIG_VERSION
         save()
