@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Always Show Critical and Always Show Sharpness showing twice as many particles as they should
 - Fixed Always Show Critical and Always Show Sharpness ignoring OverflowAnimations' fake attacks for players who had an old setting turned on
 - Fixed particles with Fade turned on fading faster at higher frame rates
+- Fixed Particle Shield not hiding most particles with AsyncParticles' GPU acceleration
 
 ## [1.3.0] - 2026-12-20
 
