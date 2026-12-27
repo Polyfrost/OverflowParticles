@@ -30,36 +30,36 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
     @Include
     var enabled = true
 
-    @Switch(title = "Custom Color")
+    @Switch(title = "overflowparticles.config.particle.custom-color")
     var customColor = false
 
-    @RadioButton(title = "Color Style", options = ["Tint", "Replace"])
+    @RadioButton(title = "overflowparticles.config.particle.color-mode", options = ["overflowparticles.config.particle.color-mode.option.tint", "overflowparticles.config.particle.color-mode.option.replace"])
     var colorMode = 0
 
-    @Color(title = "Color")
+    @Color(title = "overflowparticles.config.particle.color")
     var color = PolyColor(-1)
 
     @Dropdown(
-        title = "Blend Mode",
-        description = "How the particles mix with what is behind them.",
-        options = ["Normal", "Additive", "Multiply", "Screen", "Invert", "Subtract", "Darken", "Lighten"]
+        title = "overflowparticles.config.particle.blend-mode",
+        description = "overflowparticles.config.particle.blend-mode.description",
+        options = ["overflowparticles.config.particle.blend-mode.option.normal", "overflowparticles.config.particle.blend-mode.option.additive", "overflowparticles.config.particle.blend-mode.option.multiply", "overflowparticles.config.particle.blend-mode.option.screen", "overflowparticles.config.particle.blend-mode.option.invert", "overflowparticles.config.particle.blend-mode.option.subtract", "overflowparticles.config.particle.blend-mode.option.darken", "overflowparticles.config.particle.blend-mode.option.lighten"]
     )
     var blendMode = 0
 
-    @Switch(title = "Fade", description = "Make particles fade rather than just disappearing.")
+    @Switch(title = "overflowparticles.config.particle.fade", description = "overflowparticles.config.particle.fade.description")
     var fade = false
 
-    @Slider(title = "Fade Start", description = "When particles start to fade. 0 is right away, 0.5 is halfway, 1 is at the end.", max = 1F, min = 0F, step = 0.01f)
+    @Slider(title = "overflowparticles.config.particle.fade-start", description = "overflowparticles.config.particle.fade-start.description", max = 1F, min = 0F, step = 0.01f)
     var fadeStart = 0.5f
 
-    @Slider(title = "Size", min = 0.5f, max = 5f, step = 0.1f)
+    @Slider(title = "overflowparticles.config.particle.size", min = 0.5f, max = 5f, step = 0.1f)
     var size = 1.0f
         get() = field.coerceIn(0f, 5f)
 
-    @Slider(title = "Amount (×)", min = 0f, max = 10f, step = 0.1f)
+    @Slider(title = "overflowparticles.config.particle.multiplier", min = 0f, max = 10f, step = 0.1f)
     var multiplier = 1f
 
-    @Button(title = "Preview", description = "Show this particle in the preview. Changing one of its settings does the same.", text = "Show")
+    @Button(title = "overflowparticles.config.particle.preview", description = "overflowparticles.config.particle.preview.description", text = "overflowparticles.config.particle.preview.text")
     fun preview() = ParticlePreview.show(this)
 
     fun handle(t: Tree) {

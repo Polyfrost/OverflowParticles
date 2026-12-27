@@ -8,24 +8,24 @@ import org.polyfrost.overflowparticles.client.ParticlePreview
 import org.polyfrost.overflowparticles.client.particles.VanillaParticles
 
 class BlockParticleEntry {
-    @Switch(title = "Hide Block Digging Particles")
+    @Switch(title = "overflowparticles.config.block-particle.hide-digging")
     var hideDigging = false
 
-    @Switch(title = "Hide Entity Running / Falling Particles")
+    @Switch(title = "overflowparticles.config.block-particle.hide-running")
     var hideRunning = false
 
     @RadioButton(
-        title = "Mode",
-        options = ["Visible entities only", "ALL"]
+        title = "overflowparticles.config.block-particle.hide-mode",
+        options = ["overflowparticles.config.block-particle.hide-mode.option.visible-entities-only", "overflowparticles.config.block-particle.hide-mode.option.all"]
     )
     var hideMode = 1
 
-    @Switch(title = "Fade", description = "Make particles fade rather than just disappearing.")
+    @Switch(title = "overflowparticles.config.block-particle.fade", description = "overflowparticles.config.block-particle.fade.description")
     var fade = false
 
-    @Slider(title = "Fade Start", description = "When particles start to fade. 0 is right away, 0.5 is halfway, 1 is at the end.", max = 1F, min = 0F, step = 0.01f)
+    @Slider(title = "overflowparticles.config.block-particle.fade-start", description = "overflowparticles.config.block-particle.fade-start.description", max = 1F, min = 0F, step = 0.01f)
     var fadeStart = 0.5f
 
-    @Button(title = "Preview", description = "Show this particle in the preview. Changing one of its settings does the same.", text = "Show")
+    @Button(title = "overflowparticles.config.block-particle.preview", description = "overflowparticles.config.block-particle.preview.description", text = "overflowparticles.config.block-particle.preview.text")
     fun preview() = ParticlePreview.show(PerParticleConfigManager.getConfigByType(VanillaParticles.BLOCKS))
 }
