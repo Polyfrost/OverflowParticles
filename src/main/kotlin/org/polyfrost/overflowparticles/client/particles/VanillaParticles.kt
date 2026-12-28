@@ -22,8 +22,6 @@ object VanillaParticles {
 
     @JvmField val EXPLOSION_LARGE = create("Large Explosion", ParticleTypes.EXPLOSION_EMITTER)
 
-    @JvmField val EXPLOSION_HUGE = create("Huge Explosion", ParticleTypes.EXPLOSION, redirectsTo = EXPLOSION_NORMAL, isIgnored = true)
-
     @JvmField val FIREWORK_SPARK = create("Firework Spark", ParticleTypes.FIREWORK)
 
     @JvmField val WATER_BUBBLE = create("Water Bubble", ParticleTypes.BUBBLE)
@@ -33,8 +31,6 @@ object VanillaParticles {
     @JvmField val WATER_WAKE = create("Water Wake", ParticleTypes.FISHING)
 
     @JvmField val SUSPENDED = create("Suspended", ParticleTypes.UNDERWATER)
-
-    @JvmField val SUSPENDED_DEPTH = create("Suspended Depth", ParticleTypes.UNDERWATER)
 
     @JvmField val CRITICAL = create("Critical", ParticleTypes.CRIT)
 
@@ -72,8 +68,6 @@ object VanillaParticles {
 
     @JvmField val LAVA = create("Lava", ParticleTypes.LAVA)
 
-    @JvmField val FOOTSTEP = create("Footstep", ParticleTypes.CLOUD, isIgnored = true, isUnfair = true)
-
     @JvmField val CLOUD = create("Cloud", ParticleTypes.CLOUD)
 
     @JvmField val POOF = create("Poof", ParticleTypes.POOF)
@@ -95,8 +89,6 @@ object VanillaParticles {
 
     @JvmField val RAIN_DROP = create("Rain Drop", ParticleTypes.RAIN)
 
-    @JvmField val ITEM_PICKUP = create("Item Pickup", ParticleTypes.CLOUD, isIgnored = true)
-
     @JvmField val MOB_APPEARANCE = create("Mob Appearance", ParticleTypes.ELDER_GUARDIAN, isIgnored = true)
 
     @JvmField val DRAGON_BREATH = create("Dragon Breath", ParticleTypes.DRAGON_BREATH)
@@ -106,8 +98,6 @@ object VanillaParticles {
     @JvmField val DAMAGE_INDICATOR = create("Damage Indicator", ParticleTypes.DAMAGE_INDICATOR)
 
     @JvmField val SWEEP_ATTACK = create("Sweep Attack", ParticleTypes.SWEEP_ATTACK)
-
-    @JvmField val FALLING_DUST = create("Falling Dust", ParticleTypes.FALLING_DUST, isIgnored = true)
 
     @JvmField val TOTEM = create("Totem", ParticleTypes.TOTEM_OF_UNDYING)
 
@@ -282,7 +272,7 @@ object VanillaParticles {
     @JvmField val MOB_APPEARANCE = create("Mob Appearance", ParticleTypes.MOB_APPEARANCE, isIgnored = true)
     *///?}
 
-    val fireworkTriggered = setOf(EXPLOSION_NORMAL, EXPLOSION_LARGE, EXPLOSION_HUGE, FIREWORK_SPARK)
+    val fireworkTriggered = setOf(EXPLOSION_NORMAL, EXPLOSION_LARGE, FIREWORK_SPARK)
 
     fun preload() {
         // Empty on purpose calling it loads the class and runs the static initializers
