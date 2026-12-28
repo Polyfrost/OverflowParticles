@@ -20,6 +20,7 @@ class CloudParticleTest {
         @JvmStatic
         fun bootstrap() {
             TestBootstrap.run()
+            VanillaParticles.preload()
         }
     }
 }
