@@ -90,25 +90,22 @@ public class Mixin_TrackRenderState {
             float tickDelta,
             Operation<Void> original
     ) {
-        OverflowParticlesClient.setRenderingEntity(instance);
         Vec3 cam = camera.getPosition();
         if (!ParticlePreview.active && ParticleShield.hides(instance, cam.x, cam.y, cam.z, tickDelta)) {
             return;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
-        if (config != null && !config.getEnabled() && !config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
-            return;
+        int mode = ParticleBlend.NORMAL;
+        if (config != null && !config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
+            if (!config.getEnabled()) {
+                return;
+            }
+            mode = config.getBlendMode();
         }
 
-        if (config == null || config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
-            original.call(instance, overflowparticles$blend(vertexConsumer, ParticleBlend.NORMAL), camera, tickDelta);
-            return;
-        }
-
-        OverflowParticlesClient.setRendering(true);
-        OverflowParticlesClient.setRenderingEntity(instance);
-        original.call(instance, overflowparticles$blend(vertexConsumer, config.getBlendMode()), camera, tickDelta);
-        OverflowParticlesClient.setRendering(false);
+        // Polydium's OperationInliner only takes a single call that passes plain variables
+        vertexConsumer = overflowparticles$blend(vertexConsumer, mode);
+        original.call(instance, vertexConsumer, camera, tickDelta);
     }
 
     @Unique

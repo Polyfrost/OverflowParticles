@@ -14,13 +14,11 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?} else {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 //? if >1.8.9 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 //?} else {
-/^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+/^import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.world.entity.Entity;
 ^///?}
 import net.minecraft.client.particle.ParticleEngine;
@@ -39,22 +37,16 @@ public abstract class Mixin_ParticleFading {
         overflowparticles$applyFade((SingleQuadParticle) (Object) this);
     }
     //?} elif >1.8.9 {
-    /*@WrapOperation(
+    /*@WrapWithCondition(
             method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"
             )
     )
-    private void overflowparticles$fade(
-            Particle instance,
-            VertexConsumer vertexConsumer,
-            Camera camera,
-            float tickDelta,
-            Operation<Void> original
-    ) {
+    private boolean overflowparticles$fade(Particle instance, VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
         overflowparticles$applyFade(instance);
-        original.call(instance, vertexConsumer, camera, tickDelta);
+        return true;
     }
     *///?} else {
     /*@WrapWithCondition(
