@@ -1,63 +1,34 @@
 package org.polyfrost.overflowparticles.mixin.client;
 
-//? if >1.8.9
-import net.minecraft.client.Camera;
-import net.minecraft.client.particle.Particle;
-import org.polyfrost.overflowparticles.client.config.BlockParticleEntry;
-import org.polyfrost.overflowparticles.client.config.ParticleConfig;
-import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 //? if >=1.21.10 {
 import net.minecraft.client.particle.SingleQuadParticle;
+import org.polyfrost.overflowparticles.client.ParticleFade;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?} else {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-//? if >1.8.9 {
-import com.mojang.blaze3d.vertex.VertexConsumer;
-//?} else {
-/^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.world.entity.Entity;
-^///?}
-import net.minecraft.client.particle.ParticleEngine;
-*///?}
 
-//? if >=1.21.10 {
 @Mixin(SingleQuadParticle.class)
-//?} else {
-/*@Mixin(ParticleEngine.class)
-*///?}
 public abstract class Mixin_ParticleFading {
-    //? if >=1.21.10 {
     // Polydium turns off its fast particle extraction if it doesn't recognize this name
     @Inject(method = "extract", at = @At("HEAD"))
     private void overflowparticles$overflowparticle$fade(CallbackInfo ci) {
-        overflowparticles$applyFade((SingleQuadParticle) (Object) this);
+        ParticleFade.apply((SingleQuadParticle) (Object) this);
     }
-    //?} elif >1.8.9 {
-    /*@WrapOperation(
-            method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"
-            )
-    )
-    private void overflowparticles$fade(
-            Particle instance,
-            VertexConsumer vertexConsumer,
-            Camera camera,
-            float tickDelta,
-            Operation<Void> original
-    ) {
-        overflowparticles$applyFade(instance);
-        original.call(instance, vertexConsumer, camera, tickDelta);
-    }
-    *///?} else {
-    /*@WrapWithCondition(
+}
+//?} elif =1.8.9 {
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.world.entity.Entity;
+import org.polyfrost.overflowparticles.client.ParticleFade;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(ParticleEngine.class)
+public abstract class Mixin_ParticleFading {
+    @WrapWithCondition(
             method = {"render(Lnet/minecraft/world/entity/Entity;F)V", "renderLit(Lnet/minecraft/world/entity/Entity;F)V"},
             at = @At(
                     value = "INVOKE",
@@ -75,68 +46,8 @@ public abstract class Mixin_ParticleFading {
             float forwards,
             float sideways
     ) {
-        overflowparticles$applyFade(instance);
+        ParticleFade.apply(instance);
         return true;
     }
-    *///?}
-
-    @Unique
-    //? if >=1.21.10 {
-    private static void overflowparticles$applyFade(SingleQuadParticle instance) {
-    //?} else
-    //private static void overflowparticles$applyFade(Particle instance) {
-        ParticleConfig config = PerParticleConfigManager.getConfig(instance);
-        if (config == null || config.isFireworkTriggered()) {
-            return;
-        }
-
-        boolean fade;
-        float fadeStart;
-        if (config.isBlocks()) {
-            BlockParticleEntry blockSetting = PerParticleConfigManager.getBlockSetting();
-            fade = blockSetting.getFade();
-            fadeStart = blockSetting.getFadeStart();
-        } else {
-            fade = config.getFade();
-            fadeStart = config.getFadeStart();
-        }
-
-        if (fade) {
-            if (!(fadeStart >= 0.0f) || fadeStart > 1.0f || Float.isInfinite(fadeStart)) {
-                fadeStart = 0.0f;
-            }
-
-            //? if >1.8.9 {
-            int lifetime = instance.getLifetime();
-            //?} else
-            //int lifetime = instance.lifetime;
-            int age = instance.age;
-            if (lifetime > 0 && age >= 0) {
-                float particleAge = (float) age / (float) lifetime;
-
-                if (particleAge > fadeStart) {
-                    float currentAlpha = instance.alpha;
-
-                    float newAlpha = instance.overflowparticles$fade(currentAlpha, overflowparticles$getOpacity(fadeStart, particleAge));
-                    if (!Float.isNaN(newAlpha) && newAlpha >= 0.0f && newAlpha != currentAlpha) {
-                        instance.alpha = newAlpha;
-                    }
-                }
-            }
-        }
-    }
-
-    @Unique
-    private static float overflowparticles$getOpacity(float fadeStart, float particleAge) {
-        float denom = 1.0f - fadeStart;
-        if (denom < 1e-6f) {
-            denom = 1e-6f;
-        }
-
-        float t = (particleAge - fadeStart) / denom;
-        if (t < 0.0f) t = 0.0f;
-        if (t > 1.0f) t = 1.0f;
-
-        return 1.0f - t;
-    }
 }
+*///?}
