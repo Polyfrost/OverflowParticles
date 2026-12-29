@@ -70,13 +70,6 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
             t.getProp("size")[MetaKeys.MAX] = 1.0f
         }
 
-        if (particle == VanillaParticles.FOOTSTEP) {
-            t.remove("customColor")
-            t.remove("colorMode")
-            t.remove("color")
-            t.remove("blendMode")
-        }
-
         if (particle.isFireworkTriggered) {
             t.remove("fade")
             t.remove("fadeStart")
