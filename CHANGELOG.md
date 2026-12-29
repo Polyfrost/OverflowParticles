@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the game getting stuck on the loading screen and turning off resource packs with VulkanMod on 1.21.1
+- Fixed Custom Color, Size, Ignore Lighting on Particles, and the colors of the Invert blend mode not working with Sodium on 1.21.1
 - Fixed Particle Shield not hiding shriek and vibration particles
 - Fixed Always Show Critical and Always Show Sharpness showing twice as many particles as they should
 - Fixed Always Show Critical and Always Show Sharpness ignoring OverflowAnimations' fake attacks for players who had an old setting turned on

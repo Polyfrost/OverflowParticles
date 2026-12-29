@@ -8,10 +8,17 @@ import org.polyfrost.overflowparticles.client.config.ParticleConfig;
 import org.polyfrost.overflowparticles.client.config.PerParticleConfigManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+//? if >1.8.9 && <1.21.10 {
+/*import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+*///?}
 
-//? if >1.8.9 {
+//? if >=1.21.10 {
 @Mixin(value = SingleQuadParticle.class)
-//?} else
+//?} elif >1.8.9 {
+/*// Sodium draws particles in methods of its own mixin, which only mixins with a higher priority can target
+@Mixin(value = SingleQuadParticle.class, priority = 1500)
+*///?} else
 //@Mixin(value = Particle.class)
 public class Mixin_ParticleScaling {
     // Wraps the call site instead of injecting into getQuadSize so subclass overrides
@@ -39,4 +46,23 @@ public class Mixin_ParticleScaling {
 
         return original * config.getSize();
     }
+
+    //? if >1.8.9 && <1.21.10 {
+    /*// Sodium 0.8 multiplies the size into these two vectors, and sets them again for every particle
+    @ModifyVariable(method = "sodium$emitVertices", at = @At("HEAD"), ordinal = 0, argsOnly = true, require = 0, remap = false)
+    private Vector3f overflowparticles$sodiumLeft(Vector3f left) {
+        return left.mul(overflowparticles$overrideScale(1f));
+    }
+
+    @ModifyVariable(method = "sodium$emitVertices", at = @At("HEAD"), ordinal = 1, argsOnly = true, require = 0, remap = false)
+    private Vector3f overflowparticles$sodiumUp(Vector3f up) {
+        return up.mul(overflowparticles$overrideScale(1f));
+    }
+
+    // Sodium 0.6
+    @ModifyVariable(method = "sodium$writeVertex", at = @At("HEAD"), ordinal = 5, argsOnly = true, require = 0, remap = false)
+    private float overflowparticles$sodiumSize(float size) {
+        return overflowparticles$overrideScale(size);
+    }
+    *///?}
 }
