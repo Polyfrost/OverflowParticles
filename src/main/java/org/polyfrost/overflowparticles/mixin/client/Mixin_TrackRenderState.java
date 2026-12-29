@@ -214,6 +214,8 @@ public class Mixin_TrackRenderState {
     @Inject(method = {"render(Lnet/minecraft/world/entity/Entity;F)V", "renderLit(Lnet/minecraft/world/entity/Entity;F)V"}, at = @At("RETURN"))
     private void overflowparticles$stopRendering(CallbackInfo ci) {
         OverflowParticlesClient.setRendering(false);
+        // a particle keeps its whole world in memory
+        OverflowParticlesClient.setRenderingEntity(null);
         overflowparticles$lit = false;
         ParticleBlend.reset();
     }
