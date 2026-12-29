@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Always Show Critical and Always Show Sharpness ignoring OverflowAnimations' fake attacks for players who had an old setting turned on
 - Fixed particles with Fade turned on fading faster at higher frame rates
 - Fixed Particle Shield not hiding most particles with AsyncParticles' GPU acceleration
-- Fixed the last drawn particle on 1.8.9 and the last attacker keeping a world in memory after leaving it
+- Fixed the last drawn particle on 1.8.9 and 1.21.1 and the last attacker keeping a world in memory after leaving it
 
 ## [1.3.0] - 2026-12-20
 
