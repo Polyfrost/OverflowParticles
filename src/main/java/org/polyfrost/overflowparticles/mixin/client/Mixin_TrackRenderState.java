@@ -39,6 +39,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.jspecify.annotations.Nullable;
+import org.polyfrost.overflowparticles.client.ParticleFade;
 //?} else {
 /^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -103,6 +104,7 @@ public class Mixin_TrackRenderState {
             mode = config.getBlendMode();
         }
 
+        ParticleFade.apply(instance);
         // Polydium's OperationInliner only takes a single call that passes plain variables
         vertexConsumer = overflowparticles$blend(vertexConsumer, mode);
         original.call(instance, vertexConsumer, camera, tickDelta);
