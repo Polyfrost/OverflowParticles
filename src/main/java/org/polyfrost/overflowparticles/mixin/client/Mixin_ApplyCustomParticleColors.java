@@ -6,7 +6,10 @@ import net.minecraft.client.particle.SingleQuadParticle;
 //? if >=1.21.10 {
 import net.minecraft.util.ARGB;
 import org.spongepowered.asm.mixin.Shadow;
-//?}
+//?} else {
+/*import net.minecraft.util.FastColor;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+*///?}
 //?} else {
 /*import com.mojang.blaze3d.vertex.BufferBuilder;
 import org.polyfrost.overflowparticles.client.OverflowParticlesClient;
@@ -27,9 +30,12 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.function.ToIntFunction;
 
-//? if >1.8.9 {
+//? if >=1.21.10 {
 @Mixin(SingleQuadParticle.class)
-//?} else {
+//?} elif >1.8.9 {
+/*// Sodium draws particles in methods of its own mixin, which only mixins with a higher priority can target
+@Mixin(value = SingleQuadParticle.class, priority = 1500)
+*///?} else {
 /*@Mixin(BufferBuilder.class)
 *///?}
 public abstract class Mixin_ApplyCustomParticleColors {
@@ -85,24 +91,39 @@ public abstract class Mixin_ApplyCustomParticleColors {
         );
     }
     //?} else {
-    /*@ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;rCol:F"))
+    /*@ModifyExpressionValue(method = {"renderVertex", "sodium$emitVertices"}, at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;rCol:F"))
     private float overflowparticles$redirectRCol(float original) {
         return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getRed);
     }
 
-    @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;gCol:F"))
+    @ModifyExpressionValue(method = {"renderVertex", "sodium$emitVertices"}, at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;gCol:F"))
     private float overflowparticles$redirectGCol(float original) {
         return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getGreen);
     }
 
-    @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;bCol:F"))
+    @ModifyExpressionValue(method = {"renderVertex", "sodium$emitVertices"}, at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;bCol:F"))
     private float overflowparticles$redirectBCol(float original) {
         return overflowparticles$tint((Particle) (Object) this, original, PolyColor::getBlue);
     }
 
-    @ModifyExpressionValue(method = "renderVertex", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;alpha:F"))
+    @ModifyExpressionValue(method = {"renderVertex", "sodium$emitVertices"}, at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/SingleQuadParticle;alpha:F"))
     private float overflowparticles$redirectAlpha(float original) {
         return overflowparticles$adjust((Particle) (Object) this, original, PolyColor::getAlpha);
+    }
+
+    // Sodium 0.6 packs the color before this
+    @ModifyVariable(method = "sodium$writeVertex", at = @At("HEAD"), ordinal = 0, argsOnly = true, require = 0, remap = false)
+    private int overflowparticles$sodiumColor(int color) {
+        ParticleConfig config = PerParticleConfigManager.getConfig((Particle) (Object) this);
+        if (config == null || (!config.getCustomColor() && config.getBlendMode() != ParticleBlend.INVERT)) {
+            return color;
+        }
+        return FastColor.ABGR32.color(
+                Math.round(overflowparticles$redirectAlpha(FastColor.ABGR32.alpha(color) / 255f) * 255f),
+                Math.round(overflowparticles$redirectBCol(FastColor.ABGR32.blue(color) / 255f) * 255f),
+                Math.round(overflowparticles$redirectGCol(FastColor.ABGR32.green(color) / 255f) * 255f),
+                Math.round(overflowparticles$redirectRCol(FastColor.ABGR32.red(color) / 255f) * 255f)
+        );
     }
     *///?}
 

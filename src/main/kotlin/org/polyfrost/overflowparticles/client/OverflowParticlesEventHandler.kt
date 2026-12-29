@@ -40,7 +40,10 @@ object OverflowParticlesEventHandler {
     private val damagedEntities: MutableSet<Entity> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     fun initialize() {
-        eventHandler { _: WorldEvent.Unload -> ParticlePreview.clear() }
+        eventHandler { _: WorldEvent.Unload ->
+            ParticlePreview.clear()
+            lastAttacker = null
+        }
 
         eventHandler { event: PacketEvent.Receive ->
             if (!OverflowParticlesConfig.modEnabled || OverflowParticlesConfig.invulnerabilityCheck == OverflowParticlesConfig.INVULNERABILITY_OFF) {

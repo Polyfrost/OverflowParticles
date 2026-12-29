@@ -39,6 +39,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.jspecify.annotations.Nullable;
+import org.polyfrost.overflowparticles.client.ParticleFade;
 //?} else {
 /^import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -90,25 +91,23 @@ public class Mixin_TrackRenderState {
             float tickDelta,
             Operation<Void> original
     ) {
-        OverflowParticlesClient.setRenderingEntity(instance);
         Vec3 cam = camera.getPosition();
         if (!ParticlePreview.active && ParticleShield.hides(instance, cam.x, cam.y, cam.z, tickDelta)) {
             return;
         }
         ParticleConfig config = PerParticleConfigManager.getConfig(instance);
-        if (config != null && !config.getEnabled() && !config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
-            return;
+        int mode = ParticleBlend.NORMAL;
+        if (config != null && !config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
+            if (!config.getEnabled()) {
+                return;
+            }
+            mode = config.getBlendMode();
         }
 
-        if (config == null || config.getParticleType().equals(VanillaParticles.BLOCKS.getId())) {
-            original.call(instance, overflowparticles$blend(vertexConsumer, ParticleBlend.NORMAL), camera, tickDelta);
-            return;
-        }
-
-        OverflowParticlesClient.setRendering(true);
-        OverflowParticlesClient.setRenderingEntity(instance);
-        original.call(instance, overflowparticles$blend(vertexConsumer, config.getBlendMode()), camera, tickDelta);
-        OverflowParticlesClient.setRendering(false);
+        ParticleFade.apply(instance);
+        // Polydium's OperationInliner only takes a single call that passes plain variables
+        vertexConsumer = overflowparticles$blend(vertexConsumer, mode);
+        original.call(instance, vertexConsumer, camera, tickDelta);
     }
 
     @Unique
@@ -217,6 +216,8 @@ public class Mixin_TrackRenderState {
     @Inject(method = {"render(Lnet/minecraft/world/entity/Entity;F)V", "renderLit(Lnet/minecraft/world/entity/Entity;F)V"}, at = @At("RETURN"))
     private void overflowparticles$stopRendering(CallbackInfo ci) {
         OverflowParticlesClient.setRendering(false);
+        // a particle keeps its whole world in memory
+        OverflowParticlesClient.setRenderingEntity(null);
         overflowparticles$lit = false;
         ParticleBlend.reset();
     }

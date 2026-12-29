@@ -12,16 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Raised the minimum Fabric Loader version to 0.19.5
 - Improved compatibility with other mods that change the same particle and entity code
 - Improved the performance of blend modes
+- Improved the performance of drawing particles on 1.21.1
 
 ### Fixed
 
 - Fixed the game getting stuck on the loading screen and turning off resource packs with VulkanMod on 1.21.1
+- Fixed Custom Color, Size, Ignore Lighting on Particles, and the colors of the Invert blend mode not working with Sodium on 1.21.1
 - Fixed Particle Shield not hiding shriek and vibration particles
 - Fixed Always Show Critical and Always Show Sharpness showing twice as many particles as they should
 - Fixed Always Show Critical and Always Show Sharpness ignoring OverflowAnimations' fake attacks for players who had an old setting turned on
 - Fixed particles with Fade turned on fading faster at higher frame rates
 - Fixed Particle Shield not hiding most particles with AsyncParticles' GPU acceleration
 - Fixed Cloud particles having no settings on 1.21.1 and newer, and duplicate particle warnings in the log
+- Fixed the last drawn particle on 1.8.9 and 1.21.1 and the last attacker keeping a world in memory after leaving it
 
 ## [1.3.0] - 2026-12-20
 
