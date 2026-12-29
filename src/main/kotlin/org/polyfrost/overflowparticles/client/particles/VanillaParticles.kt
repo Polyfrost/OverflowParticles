@@ -91,6 +91,8 @@ object VanillaParticles {
 
     @JvmField val MOB_APPEARANCE = create("Mob Appearance", ParticleTypes.ELDER_GUARDIAN, isIgnored = true)
 
+    @JvmField val FOOTSTEP = MOB_APPEARANCE
+
     @JvmField val DRAGON_BREATH = create("Dragon Breath", ParticleTypes.DRAGON_BREATH)
 
     @JvmField val END_ROD = create("End Rod", ParticleTypes.END_ROD)
