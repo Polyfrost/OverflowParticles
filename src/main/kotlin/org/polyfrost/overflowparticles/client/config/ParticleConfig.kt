@@ -81,6 +81,7 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
             t.addDependency("colorMode", "customColor")
             t.addDependency("color", "customColor")
         }
+        if (t.get("fade") != null) t.addDependency("fadeStart", "fade")
     }
 
     // IconSpec is the only way to show the particle texture as the entry icon

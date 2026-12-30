@@ -1,5 +1,7 @@
 package org.polyfrost.overflowparticles.client.config
 
+import org.polyfrost.oneconfig.api.config.v1.Tree
+import org.polyfrost.oneconfig.api.config.v1.addDependency
 import org.polyfrost.oneconfig.api.config.v1.annotations.Button
 import org.polyfrost.oneconfig.api.config.v1.annotations.RadioButton
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
@@ -28,4 +30,9 @@ class BlockParticleEntry {
 
     @Button(title = "Preview", description = "Show this particle in the preview. Changing one of its settings does the same.", text = "Show")
     fun preview() = ParticlePreview.show(PerParticleConfigManager.getConfigByType(VanillaParticles.BLOCKS))
+
+    fun handle(t: Tree) {
+        t.addDependency("hideMode", "hideRunning")
+        t.addDependency("fadeStart", "fade")
+    }
 }
