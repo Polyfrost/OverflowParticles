@@ -31,6 +31,25 @@ class ConfigDependencyTest {
     fun shieldSizeNeedsParticleShield() = assertGrayedOutWithout(OverflowParticlesConfig.tree!!, "shieldSize", "particleShield")
 
     @Test
+    fun hitParticlesOnNeedsEitherSwitch() {
+        val tree = OverflowParticlesConfig.tree!!
+        val critical = tree.getProp("alwaysCritical")
+        val sharpness = tree.getProp("alwaysSharp")
+        val before = critical.getAs<Boolean>() to sharpness.getAs<Boolean>()
+        try {
+            for ((first, second) in listOf(false to false, true to false, false to false, false to true, true to true)) {
+                critical.setAs(first)
+                sharpness.setAs(second)
+                val expected = if (first || second) Property.Display.SHOWN else Property.Display.DISABLED
+                assertEquals(expected, tree.getProp("invulnerabilityCheck").display, "critical $first, sharpness $second")
+            }
+        } finally {
+            critical.setAs(before.first)
+            sharpness.setAs(before.second)
+        }
+    }
+
+    @Test
     fun blockOptionsNeedTheirSwitches() {
         val blocks = PerParticleConfigManager.configs.entries.first { it.value.isBlocks }.key.toString()
         assertGrayedOutWithout(particle(blocks), "hideMode", "hideRunning")

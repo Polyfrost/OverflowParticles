@@ -75,8 +75,6 @@ class ParticleConfig(val name: String, val particleType: ParticleType<*>) {
             t.remove("fadeStart")
         }
 
-        //t.addDependency("General.color", "General.customColor")
-        //t.addDependency("General.colorMode", "General.customColor")
         if (t.get("customColor") != null) {
             t.addDependency("colorMode", "customColor")
             t.addDependency("color", "customColor")

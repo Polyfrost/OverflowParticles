@@ -107,6 +107,9 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
         if (tree != null) {
             disableAllUnless("modEnabled")
             addDependency("shieldSize", "particleShield")
+            addDependency("invulnerabilityCheck", "Always Show Critical or Always Show Sharpness") {
+                if (alwaysCritical || alwaysSharp) Property.Display.SHOWN else Property.Display.DISABLED
+            }
         }
         try {
             migrate()
