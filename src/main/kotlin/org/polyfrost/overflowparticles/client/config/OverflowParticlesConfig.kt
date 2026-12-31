@@ -31,67 +31,67 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
     const val INVULNERABILITY_DAMAGEABLE = 1
     const val INVULNERABILITY_DAMAGED = 2
 
-    @Switch(title = "Enabled", description = "Turn all mod features on or off.")
+    @Switch(title = "overflowparticles.config.mod-enabled", description = "overflowparticles.config.mod-enabled.description")
     @JvmStatic
     var modEnabled = true
 
     @Switch(
-        title = "Hide My Potion Particles",
-        description = "Hide particles from your own potion effects.",
-        subcategory = "Features"
+        title = "overflowparticles.config.is-clean-view",
+        description = "overflowparticles.config.is-clean-view.description",
+        subcategory = "overflowparticles.config.subcategory.features"
     )
     @JvmStatic
     var isCleanView = true
 
     @Switch(
-        title = "Ignore Lighting on Particles",
-        description = "Particles stay fully bright, even in the dark.",
-        subcategory = "Features"
+        title = "overflowparticles.config.is-static-particle-color",
+        description = "overflowparticles.config.is-static-particle-color.description",
+        subcategory = "overflowparticles.config.subcategory.features"
     )
     @JvmStatic
     var isStaticParticleColor = false
 
     @Switch(
-        title = "Particles Pass Through Blocks",
-        description = "Particles fly through blocks instead of hitting them.",
-        subcategory = "Features"
+        title = "overflowparticles.config.particle-no-clip",
+        description = "overflowparticles.config.particle-no-clip.description",
+        subcategory = "overflowparticles.config.subcategory.features"
     )
     var particleNoClip = false
 
     @Switch(
-        title = "Particle Shield",
-        description = "Remove particles that get too close to your eyes.",
-        subcategory = "Particle Shield"
+        title = "overflowparticles.config.particle-shield",
+        description = "overflowparticles.config.particle-shield.description",
+        subcategory = "overflowparticles.config.subcategory.particle-shield"
     )
     @JvmStatic
     var particleShield = false
 
     @Slider(
-        title = "Shield Size",
-        description = "Minimum distance in blocks between your eyes and any visible particle.",
-        subcategory = "Particle Shield",
+        title = "overflowparticles.config.shield-size",
+        description = "overflowparticles.config.shield-size.description",
+        subcategory = "overflowparticles.config.subcategory.particle-shield",
         min = 0f, max = 5f, step = 0.1f
     )
     @JvmStatic
     var shieldSize = 1.4f
 
     @Switch(
-        title = "Always Show Critical",
-        subcategory = "Hit Particle"
+        title = "overflowparticles.config.always-critical",
+        subcategory = "overflowparticles.config.subcategory.hit-particle"
     )
     var alwaysCritical = false
 
     @Switch(
-        title = "Always Show Sharpness",
-        subcategory = "Hit Particle"
+        title = "overflowparticles.config.always-sharp",
+        subcategory = "overflowparticles.config.subcategory.hit-particle"
     )
     var alwaysSharp = false
 
     @Dropdown(
-        title = "Hit Particles On",
-        description = "Skip Holograms: no particles on things that never take damage. Only Real Damage: only hits that deal damage.",
-        subcategory = "Hit Particle",
-        options = ["Every Hit", "Skip Holograms", "Only Real Damage"]
+        title = "overflowparticles.config.invulnerability-check",
+        description = "overflowparticles.config.invulnerability-check.description",
+        subcategory = "overflowparticles.config.subcategory.hit-particle",
+        options = ["overflowparticles.config.invulnerability-check.option.every-hit", "overflowparticles.config.invulnerability-check.option.skip-holograms", "overflowparticles.config.invulnerability-check.option.only-real-damage"]
     )
     var invulnerabilityCheck = INVULNERABILITY_OFF
 
@@ -205,8 +205,8 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
             t[MetaKeys.TITLE] = particle.value.name
             t[MetaKeys.DESCRIPTION] = "Settings for the ${particle.value.name} particle."
             t[MetaKeys.ICON] = particle.value.icon()
-            t[MetaKeys.CATEGORY] = "General"
-            t[MetaKeys.SUBCATEGORY] = "Particles"
+            t[MetaKeys.CATEGORY] = "overflowparticles.config.category.general"
+            t[MetaKeys.SUBCATEGORY] = "overflowparticles.config.subcategory.particles"
             t[MetaKeys.ORDER] = i
             t[MetaKeys.COLLAPSED] = particle.value.particleType !in priorityTypes
             t.getProp("enabled")?.let { toggle ->
