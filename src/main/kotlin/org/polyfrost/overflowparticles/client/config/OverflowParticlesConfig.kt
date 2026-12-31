@@ -104,7 +104,13 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
 
     override fun initialize(byConfigManager: Boolean) {
         super.initialize(byConfigManager)
-        if (tree != null) disableAllUnless("modEnabled")
+        if (tree != null) {
+            disableAllUnless("modEnabled")
+            addDependency("shieldSize", "particleShield")
+            addDependency("invulnerabilityCheck", "Always Show Critical or Always Show Sharpness") {
+                if (alwaysCritical || alwaysSharp) Property.Display.SHOWN else Property.Display.DISABLED
+            }
+        }
         try {
             migrate()
         } catch (e: Throwable) {
@@ -197,8 +203,7 @@ object OverflowParticlesConfig : Config("overflowparticles.json", "/assets/overf
             //?} else {
             /*val t: Tree = if (particle.value.particleType == VanillaParticles.BLOCKS.id) {
             *///?}
-                Trees.fromObject(PerParticleConfigManager.blockSetting, name)
-                //todo t.addDependency("hideMode", "hideRunning")
+                Trees.fromObject(PerParticleConfigManager.blockSetting, name).also(PerParticleConfigManager.blockSetting::handle)
             } else {
                 Trees.fromObject(particle.value, name).also(particle.value::handle)
             }
